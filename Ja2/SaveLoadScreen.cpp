@@ -2776,13 +2776,13 @@ BOOLEAN DoQuickLoad()
 
 BOOLEAN IsThereAnySavedGameFiles()
 {
-	UINT8	cnt,newSlot;
 	CHAR8		zSaveGameName[ 512 ];
 
-	for( cnt=0; cnt<NUM_SLOT; cnt++)
+	// v1.14 (2026-12-27): look at every page, not just the first one, or Load Game stays disabled when all saves are on later pages
+	const UINT16 usNumSlots = (UINT16)( ( MAX_PAGE_SLOT + 1 ) * NUM_SLOT );
+	for( UINT16 cnt=0; cnt<usNumSlots; cnt++)
 	{
-		newSlot = VAL_SLOT_START + cnt;
-		CreateSavedGameFileNameFromNumber( newSlot, zSaveGameName );
+		CreateSavedGameFileNameFromNumber( (UINT8)cnt, zSaveGameName );
 
 		if( FileExists( zSaveGameName ) )
 			return( TRUE );
