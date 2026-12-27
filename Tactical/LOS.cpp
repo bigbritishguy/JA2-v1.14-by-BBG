@@ -2672,6 +2672,7 @@ BOOLEAN DamageRiotShield_Bullet( SOLDIERTYPE* pSoldier, BULLET* pBullet )
 BOOLEAN BulletHitMerc( BULLET * pBullet, STRUCTURE * pStructure, BOOLEAN fIntended )
 {
 	INT32								iImpact, iDamage;
+	UINT8								iBulletBefore = 0, iArmourBefore = 0;
 	EV_S_WEAPONHIT			SWeaponHit;
 	INT32								sRange;
 	FLOAT								dZPosRelToMerc;
@@ -3039,6 +3040,8 @@ BOOLEAN BulletHitMerc( BULLET * pBullet, STRUCTURE * pStructure, BOOLEAN fIntend
 			iImpact = 0;
 		}
 		// HEADROCK HAM 5: Added argument
+		iBulletBefore = pTarget->iLastBulletImpact;
+		iArmourBefore = pTarget->iLastArmourProtection;
 		iDamage = BulletImpact( pFirer, pBullet, pTarget, ubHitLocation, iImpact, sHitBy, &ubSpecial );
 		// handle hit here...
 		// HEADROCK HAM 5: Fragments not counted as shots.
@@ -3125,6 +3128,8 @@ BOOLEAN BulletHitMerc( BULLET * pBullet, STRUCTURE * pStructure, BOOLEAN fIntend
 			iImpact = 0;
 		}
 		// HEADROCK HAM 5: Added argument
+		iBulletBefore = pTarget->iLastBulletImpact;
+		iArmourBefore = pTarget->iLastArmourProtection;
 		iDamage = BulletImpact( pFirer, pBullet, pTarget, ubHitLocation, iImpact, sHitBy, &ubSpecial );
 
 		// accidentally shot
@@ -3199,7 +3204,17 @@ BOOLEAN BulletHitMerc( BULLET * pBullet, STRUCTURE * pStructure, BOOLEAN fIntend
 	}
 
 	// Flugente: ammotype can alter the damage dealt
-	INT16 sBreathLoss = (INT16)((iImpact * APBPConstants[BP_GET_WOUNDED] * (pTarget->bBreathMax * 100 - pTarget->sBreathRed)) / 10000);
+	// v1.14 (2026-12-27): what the armour absorbs only takes half as much breath as what gets through
+	INT32 iBreathImpact = iImpact;
+	// these add up over a burst and wrap around at 256
+	const INT32 iBullet = (UINT8)( pTarget->iLastBulletImpact - iBulletBefore );
+	if ( iBullet > 0 )
+	{
+		const INT32 iAbsorbed = __min( iBullet, (INT32)(UINT8)( pTarget->iLastArmourProtection - iArmourBefore ) );
+		iBreathImpact = iImpact * ( 2 * iBullet - iAbsorbed ) / ( 2 * iBullet );
+	}
+
+	INT16 sBreathLoss = (INT16)((iBreathImpact * APBPConstants[BP_GET_WOUNDED] * (pTarget->bBreathMax * 100 - pTarget->sBreathRed)) / 10000);
 	sBreathLoss *= AmmoTypes[ubAmmoType].dDamageModifierBreath;
 
 	// Send event for getting hit
