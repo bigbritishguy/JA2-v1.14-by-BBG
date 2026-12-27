@@ -3385,10 +3385,11 @@ INT16 GetAPsToClimbRoof( SOLDIERTYPE *pSoldier, BOOLEAN fClimbDown )
 	}
 	else
 	{
+		// v1.14 (2026-12-27): soldiers jump off roofs, and that costs AP_JUMPOFFWALL. The check used the lower AP_CLIMBOFFROOF, so they ended up with negative APs
 		if ( HAS_SKILL_TRAIT( pSoldier, MARTIAL_ARTS_NT ) && gGameOptions.fNewTraitSystem )
-			iAPsToClimb = max( 1, (INT16)(APBPConstants[AP_CLIMBOFFROOF] * ( 100 - gSkillTraitValues.ubMAAPsClimbOrJumpReduction * NUM_SKILL_TRAITS( pSoldier, MARTIAL_ARTS_NT )) / 100.0f + 0.5f)); // -25% per trait
+			iAPsToClimb = max( 1, (INT16)(APBPConstants[AP_JUMPOFFWALL] * ( 100 - gSkillTraitValues.ubMAAPsClimbOrJumpReduction * NUM_SKILL_TRAITS( pSoldier, MARTIAL_ARTS_NT )) / 100.0f + 0.5f)); // -25% per trait
 		else
-			iAPsToClimb = APBPConstants[AP_CLIMBOFFROOF];
+			iAPsToClimb = APBPConstants[AP_JUMPOFFWALL];
 
 		// Add aps to goto crouch
 		iAPsToClimb += GetAPsToChangeStance( pSoldier, ANIM_CROUCH );

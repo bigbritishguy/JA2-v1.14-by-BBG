@@ -1942,13 +1942,13 @@ INT16 EstimatePathCostToLocation( SOLDIERTYPE * pSoldier, INT32 sDestGridNo, INT
 					if (fAddCostAfterClimbingUp)
 					{
 						// add in cost of later climbing up, too
-						sPathCost += APBPConstants[AP_CLIMBOFFROOF] + APBPConstants[AP_CLIMBROOF];
+						sPathCost += APBPConstants[AP_JUMPOFFWALL] + APBPConstants[AP_CLIMBROOF];
 						// add in an estimate of getting there after climbing down
 						sPathCost += (APBPConstants[AP_MOVEMENT_FLAT] + APBPConstants[AP_MODIFIER_WALK]) * PythSpacesAway( sClimbGridNo, sDestGridNo );
 					}
 					else
 					{
-						sPathCost += APBPConstants[AP_CLIMBOFFROOF];
+						sPathCost += APBPConstants[AP_JUMPOFFWALL];
 						// add in an estimate of getting there after climbing down, *but not on top of roof*
 						sPathCost += (APBPConstants[AP_MOVEMENT_FLAT] + APBPConstants[AP_MODIFIER_WALK]) * PythSpacesAway( sClimbGridNo, sDestGridNo ) / 2;
 					}
@@ -2005,7 +2005,7 @@ INT16 EstimatePathCostToLocation( SOLDIERTYPE * pSoldier, INT32 sDestGridNo, INT
 				else
 				{
 					// must climb down
-					sPathCost += APBPConstants[AP_CLIMBOFFROOF];
+					sPathCost += APBPConstants[AP_JUMPOFFWALL];
 					// add to path a rough estimate of how far to go from the climb gridno to the friend
 					// estimate walk cost
 					sPathCost += (APBPConstants[AP_MOVEMENT_FLAT] + APBPConstants[AP_MODIFIER_WALK]) * PythSpacesAway( sClimbGridNo, sDestGridNo );

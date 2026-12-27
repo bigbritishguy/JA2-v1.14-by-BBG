@@ -4959,9 +4959,7 @@ void SOLDIERTYPE::EVENT_FireSoldierWeapon( INT32 sTargetGridNo )
 			// "artificially" set lock ui flag
 			if ( this->bTeam == gbPlayerNum )
 			{
-				//AddTopMessage( COMPUTER_INTERRUPT_MESSAGE, Message[STR_INTERRUPT] );
-				guiPendingOverrideEvent = LU_BEGINUILOCK;
-				HandleTacticalUI( );
+				LockUIForInterrupt( this->ubID );	// v1.14 (2026-12-27): only locks if the interrupt is still going on
 			}
 			// return as we are not gonna shoot if interrupted
 			return;

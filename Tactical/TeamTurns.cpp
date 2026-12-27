@@ -1074,6 +1074,11 @@ void StartInterrupt( void )
 					EndInterrupt(TRUE);
 			}
 		}
+		// v1.14 (2026-12-27): nobody can act on this interrupt, so hand control back. Before, everybody stayed marked as having moved
+		else if ( !is_networked )
+		{
+			EndInterrupt( TRUE );
+		}
 	}
 
 	if ( !gfHiddenInterrupt )

@@ -677,9 +677,7 @@ BOOLEAN AdjustToNextAnimationFrame( SOLDIERTYPE *pSoldier )
 						// "artificially" set lock ui flag in this case
 						if (pSoldier->bTeam == gbPlayerNum)
 						{
-							//AddTopMessage( COMPUTER_INTERRUPT_MESSAGE, Message[STR_INTERRUPT] );
-							guiPendingOverrideEvent = LU_BEGINUILOCK;								
-							HandleTacticalUI( );
+							LockUIForInterrupt( pSoldier->ubID );	// v1.14 (2026-12-27): only locks if the interrupt is still going on
 						}
 						return( TRUE );		
 					}
@@ -2356,9 +2354,7 @@ BOOLEAN AdjustToNextAnimationFrame( SOLDIERTYPE *pSoldier )
 						// "artificially" set lock ui flag in this case
 						if (pSoldier->bTeam == gbPlayerNum)
 						{
-							//AddTopMessage( COMPUTER_INTERRUPT_MESSAGE, Message[STR_INTERRUPT] );
-							guiPendingOverrideEvent = LU_BEGINUILOCK;								
-							HandleTacticalUI( );
+							LockUIForInterrupt( pSoldier->ubID );	// v1.14 (2026-12-27): only locks if the interrupt is still going on
 						}
 						return( TRUE );				
 						break;

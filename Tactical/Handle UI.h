@@ -343,6 +343,7 @@ BOOLEAN HandleCheckForExitArrowsInput( BOOLEAN fAdjustForConfirm );
 
 void SetUIBusy( SoldierID ubID );
 void UnSetUIBusy( SoldierID ubID );
+void LockUIForInterrupt( SoldierID ubID );	// v1.14 (2026-12-27)
 
 UINT32 UIHandleLUIEndLock( UI_EVENT *pUIEvent );
 

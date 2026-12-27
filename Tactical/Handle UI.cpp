@@ -617,6 +617,31 @@ UINT32	HandleTacticalUI( void )
 		}
 	}
 
+	// v1.14 (2026-12-27): the lock for the enemy's turn had no time limit. If it is still there on our own turn and nothing is going on, let go
+	{
+		static UINT32 uiStuckSince = 0;
+		static UINT32 uiLastCheck = 0;
+		const UINT32 uiNow = GetJA2Clock( );
+
+		const BOOLEAN fStuck = gfDisableRegionActive && !is_networked &&
+			( gTacticalStatus.uiFlags & INCOMBAT ) && ( gTacticalStatus.uiFlags & TURNBASED ) && gTacticalStatus.ubCurrentTeam == gbPlayerNum &&
+			!( gTacticalStatus.uiFlags & ENGAGED_IN_CONV ) && !gTacticalStatus.fAutoBandageMode && gTacticalStatus.bBoxingState == NOT_BOXING &&
+			gTacticalStatus.ubAttackBusyCount == 0 && DialogueQueueIsEmpty( );
+
+		// start counting again if it isn't stuck, or if we were away in another screen
+		if ( !fStuck || uiStuckSince == 0 || uiNow - uiLastCheck > 1000 )
+		{
+			uiStuckSince = uiNow;
+		}
+		uiLastCheck = uiNow;
+
+		if ( fStuck && uiNow - uiStuckSince > 25000 )
+		{
+			uiStuckSince = uiNow;
+			UIHandleLUIEndLock( NULL );
+		}
+	}
+
 	if ( !gGameSettings.fOptions[TOPTION_DISABLE_CURSOR_SWAP] )
 	{
 		if ( ( GetJA2Clock( ) - guiUIInterfaceSwapCursorsTime ) > 1000 )
@@ -6734,6 +6759,21 @@ void UnSetUIBusy( SoldierID ubID )
 	}
 }
 
+
+// v1.14 (2026-12-27): locks the interface after one of our mercs was interrupted, but only if the other side really has control now.
+// If the interrupt was already over (or nobody could act), nothing would ever unlock it again and the game hung on the player's turn
+void LockUIForInterrupt( SoldierID ubID )
+{
+	if ( is_networked || gTacticalStatus.ubCurrentTeam != gbPlayerNum )
+	{
+		guiPendingOverrideEvent = LU_BEGINUILOCK;
+		HandleTacticalUI( );
+	}
+	else
+	{
+		UnSetUIBusy( ubID );
+	}
+}
 
 void BeginDisplayTimedCursor( UINT32 uiCursorID, UINT32 uiDelay )
 {
