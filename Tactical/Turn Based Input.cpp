@@ -4238,7 +4238,7 @@ void GetKeyboardInput( UINT32 *puiNewEvent )
 					{
 						if ( CHEATER_CHEAT_LEVEL() )
 						{
-							gStrategicStatus.usPlayerKills += NumEnemiesInAnySector( gWorldSectorX, gWorldSectorY, gbWorldSectorZ );
+							// v1.14: enemies removed with a cheat no longer count as kills, that pushed up the game progress and with it the enemy equipment
 							ObliterateSector();
 						}
 					}

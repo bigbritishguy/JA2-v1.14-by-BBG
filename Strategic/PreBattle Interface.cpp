@@ -1705,7 +1705,7 @@ void AutoResolveBattleCallback( GUI_BUTTON *btn, INT32 reason )
 						return;
 					}
 					PlayJA2Sample( EXPLOSION_1, RATE_11025, HIGHVOLUME, 1, MIDDLEPAN );
-					gStrategicStatus.usPlayerKills += NumNonPlayerTeamMembersInSector( gubPBSectorX, gubPBSectorY, ENEMY_TEAM );
+					// v1.14: enemies removed with a cheat no longer count as kills, that pushed up the game progress and with it the enemy equipment
 					EliminateAllEnemies( gubPBSectorX, gubPBSectorY );
 					SetMusicMode( MUSIC_TACTICAL_VICTORY );
 					btn->uiFlags &= ~BUTTON_CLICKED_ON;
@@ -1746,7 +1746,7 @@ void GoToSectorCallback( GUI_BUTTON *btn, INT32 reason )
 				}
 
 				PlayJA2Sample( EXPLOSION_1, RATE_11025, HIGHVOLUME, 1, MIDDLEPAN );
-				gStrategicStatus.usPlayerKills += NumNonPlayerTeamMembersInSector( gubPBSectorX, gubPBSectorY, ENEMY_TEAM );
+				// v1.14: enemies removed with a cheat no longer count as kills, that pushed up the game progress and with it the enemy equipment
 				EliminateAllEnemies( gubPBSectorX, gubPBSectorY );
 				SetMusicMode( MUSIC_TACTICAL_VICTORY );
 				btn->uiFlags &= ~BUTTON_CLICKED_ON;

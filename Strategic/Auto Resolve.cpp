@@ -3483,8 +3483,7 @@ DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Autoresolve3");
 							if ( gpAR->ubBattleStatus == BATTLE_IN_PROGRESS )
 							{
 								PlayAutoResolveSample( EXPLOSION_1, RATE_11025, HIGHVOLUME, 1, MIDDLEPAN );
-								// this is not very accurate, any enemies already dead will be counted as killed twice
-								gStrategicStatus.usPlayerKills += NumNonPlayerTeamMembersInSector( gpAR->ubSectorX, gpAR->ubSectorY, ENEMY_TEAM );
+								// v1.14: enemies removed with a cheat no longer count as kills, that pushed up the game progress and with it the enemy equipment
 								EliminateAllEnemies( gpAR->ubSectorX, gpAR->ubSectorY );
 							}
 						}
