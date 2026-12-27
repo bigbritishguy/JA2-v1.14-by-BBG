@@ -3440,6 +3440,9 @@ UINT32 cnt = 0;
 		// FIXME: RenderMarkedWorld() causes plenty of difficult to debug visual glitches with lighting on dark maps
 		// such as rocks, rubble and sandbags not updating their light level when a merc with a fake light active walks towards them
 		// Easier to just rerender the whole screen for now, which fixes it. Fortunately we're not in 1999 anymore
+		// v1.14 (2026-12-27): RenderMarkedWorld() put back what was behind tooltips and other overlays first, RenderStaticWorld() only
+		// forgets about it. The bottom panel isn't redrawn here, so a tooltip there was drawn on top of itself and flickered.
+		RestoreBackgroundRects();
 		ResetLayerOptimizing();
 		RenderStaticWorld(); 
 		//RenderMarkedWorld();
