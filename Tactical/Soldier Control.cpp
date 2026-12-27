@@ -8409,6 +8409,9 @@ void SOLDIERTYPE::TurnSoldier( void )
 	{
 		// Get new direction
 		//sDirection = this->ubDirection + QuickestDirection( this->ubDirection, this->pathing.bDesiredDirection );
+		// v1.14 (2026-12-27): without an increment he would never arrive, and play his footsteps every frame
+		if ( this->bTurningIncrement == 0 )
+			this->bTurningIncrement = (INT8)QuickestDirection( this->ubDirection, this->pathing.bDesiredDirection );
 		sDirection = this->ubDirection + this->bTurningIncrement;
 		if ( sDirection > NORTHWEST )
 		{
@@ -11505,6 +11508,11 @@ void SOLDIERTYPE::MoveMerc( FLOAT dMovementChange, FLOAT dAngle, BOOLEAN fCheckR
 				// this causes problems, as a prone person needs additional space for the legs. So just take the same direction
 				pSoldier->ubDirection = this->ubDirection;
 
+				// v1.14 (2026-12-27): also tell him that he wants to face this way and stay here, or he tries to turn back as soon as he gets up
+				pSoldier->pathing.bDesiredDirection = pSoldier->ubDirection;
+				pSoldier->ubHiResDirection = ubExtDirection[pSoldier->ubDirection];
+				pSoldier->ubHiResDesiredDirection = pSoldier->ubHiResDirection;
+
 				FLOAT dx = 0;
 				FLOAT dy = 0;
 
@@ -11527,7 +11535,7 @@ void SOLDIERTYPE::MoveMerc( FLOAT dMovementChange, FLOAT dAngle, BOOLEAN fCheckR
 				INT16 base_y = 0;
 				ConvertGridNoToCenterCellXY( gridnotouse, &base_x, &base_y );
 
-				pSoldier->EVENT_InternalSetSoldierPosition( base_x + dx, base_y + dy, FALSE, FALSE, FALSE );
+				pSoldier->EVENT_InternalSetSoldierPosition( base_x + dx, base_y + dy, TRUE, TRUE, FALSE );
 			}
 			else
 			{
@@ -20856,7 +20864,7 @@ void	SOLDIERTYPE::CancelDrag()
 			INT16 base_y = 0;
 			ConvertGridNoToCenterCellXY(pSoldier->sGridNo, &base_x, &base_y);
 
-			pSoldier->EVENT_InternalSetSoldierPosition(base_x, base_y, FALSE, FALSE, FALSE);
+			pSoldier->EVENT_InternalSetSoldierPosition(base_x, base_y, TRUE, TRUE, FALSE);
 		}
 	}
 
