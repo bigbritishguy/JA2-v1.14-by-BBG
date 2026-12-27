@@ -3352,6 +3352,19 @@ BOOLEAN PlaceObjectAtObjectIndex( OBJECTTYPE * pSourceObj, OBJECTTYPE * pTargetO
 #define RELOAD_TOPOFF 3
 #define RELOAD_AUTOPLACE_OLD 4
 
+// v1.14 (2026-12-27): in turn based combat the player loads guns without exchangeable magazines one round per reload
+BOOLEAN LoadsOneRoundAtATime( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun )
+{
+	if ( pSoldier == NULL || pGun == NULL || pGun->exists() == false || pSoldier->bTeam != OUR_TEAM || IsAutoResolveActive() )
+		return( FALSE );
+
+	if ( !(gTacticalStatus.uiFlags & TURNBASED) || !(gTacticalStatus.uiFlags & INCOMBAT) )
+		return( FALSE );
+
+	// the flamethrower has no magazine to exchange either, but its fuel doesn't come in rounds
+	return( Item[ pGun->usItem ].usItemClass == IC_GUN && !ItemIsCannon( pGun->usItem ) && pGun->usItem != FLAMETHROWER && Weapon[ pGun->usItem ].swapClips == 0 );
+}
+
 BOOLEAN ReloadGun( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, OBJECTTYPE * pAmmo, UINT32 subObject )
 {
 	UINT16			ubBulletsToMove;
@@ -3366,8 +3379,16 @@ BOOLEAN ReloadGun( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, OBJECTTYPE * pAmmo
 	UINT16			usNewAmmoItem;
 	UINT16			usLargestMag;
 	UINT32			ammoObject = 0;
+	const BOOLEAN	fOneRound = LoadsOneRoundAtATime( pSoldier, pGun );
 
 	bAPs = 0;
+
+	// v1.14 (2026-12-27): don't charge APs for one reload too many when the gun is already full
+	if ( fOneRound && (*pGun)[0]->data.gun.ubGunShotsLeft >= GetMagSize( pGun )
+		&& (*pGun)[0]->data.gun.ubGunAmmoType == Magazine[Item[pAmmo->usItem].ubClassIndex].ubAmmoType )
+	{
+		return( FALSE );
+	}
 
 	if ( (gTacticalStatus.uiFlags & TURNBASED) && (gTacticalStatus.uiFlags & INCOMBAT) )
 	{
@@ -3450,6 +3471,12 @@ BOOLEAN ReloadGun( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, OBJECTTYPE * pAmmo
 			}
 		}
 
+		// v1.14 (2026-12-27): only one round of the new ammo is used, so it can't be swapped for the old ammo, that would lose the rest
+		if (fOneRound && bReloadType == RELOAD_SWAP)
+		{
+			bReloadType = RELOAD_AUTOPLACE_OLD;
+		}
+
 		//CHRISL: We need to verify that the passed subObject actually exists.  We could get passed an empty subObject if we
 		//	reload a stack of weapons from the stack popup.  If this is the case, reset subObject to the last item in the
 		//	stack
@@ -3462,7 +3489,13 @@ BOOLEAN ReloadGun( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, OBJECTTYPE * pAmmo
 			usLargestMag = (*pAmmo)[ammoObject]->data.ubShotsLeft;
 			for(int i = 0; i<pAmmo->ubNumberOfObjects; i++)
 			{
-				if((*pAmmo)[i]->data.ubShotsLeft == Magazine[Item[pAmmo->usItem].ubClassIndex].ubMagSize)
+				if(fOneRound)
+				{
+					// v1.14 (2026-12-27): use up opened packs first when loading single rounds
+					if((*pAmmo)[i]->data.ubShotsLeft > 0 && (*pAmmo)[i]->data.ubShotsLeft < (*pAmmo)[ammoObject]->data.ubShotsLeft)
+						ammoObject = i;
+				}
+				else if((*pAmmo)[i]->data.ubShotsLeft == Magazine[Item[pAmmo->usItem].ubClassIndex].ubMagSize)
 				{
 					ammoObject = i;
 					break;
@@ -3519,7 +3552,12 @@ BOOLEAN ReloadGun( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, OBJECTTYPE * pAmmo
 		}
 
 		//CHRIS: This should reset the number of bullets moved to what we can actually afford when loading loose rounds
-		if(Weapon[pGun->usItem].swapClips == 0 && (gTacticalStatus.uiFlags & TURNBASED) && (gTacticalStatus.uiFlags & INCOMBAT))
+		if(fOneRound)
+		{
+			// v1.14 (2026-12-27): one round per reload, bAPs already holds the cost of a single round
+			ubBulletsToMove = __min( ubBulletsToMove, 1 );
+		}
+		else if(Weapon[pGun->usItem].swapClips == 0 && (gTacticalStatus.uiFlags & TURNBASED) && (gTacticalStatus.uiFlags & INCOMBAT))
 		{
 			if(fEnoughAPs)
 			{
@@ -3588,8 +3626,16 @@ BOOLEAN ReloadGun( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, OBJECTTYPE * pAmmo
 			case RELOAD_AUTOPLACE_OLD:
 				if ( gTempObject.exists() && !AutoPlaceObject( pSoldier, &gTempObject, TRUE ) )
 				{
-					// error msg!
-					return( FALSE );
+					// v1.14 (2026-12-27): no room for the unloaded rounds, drop them
+					if ( fOneRound )
+					{
+						AddItemToPool( pSoldier->sGridNo, &gTempObject, 1, pSoldier->pathing.bLevel, 0 , -1 );
+					}
+					else
+					{
+						// error msg!
+						return( FALSE );
+					}
 				}
 				// place first ammo in gun
 				(*pGun)[subObject]->data.gun.ubGunShotsLeft = ubBulletsToMove;
@@ -3606,14 +3652,33 @@ BOOLEAN ReloadGun( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, OBJECTTYPE * pAmmo
 		}
 
 		// CHRISL: If we don't completely reload a SwapClips==0 weapon, set the "reload" flag
-		if(Weapon[pGun->usItem].swapClips == 0 && GetMagSize(pGun, subObject) != (*pGun)[0]->data.gun.ubGunShotsLeft)
+		if(fOneRound)
 		{
+			// v1.14 (2026-12-27): adding rounds doesn't touch the one in the chamber. If there was none, the action still has to be worked
+			// before firing, unless an empty gun was filled up completely
+			if(fEmptyGun)
+				(*pGun)[subObject]->data.gun.ubGunState |= GS_RELOAD_STARTED_EMPTY;
+
+			if(GetMagSize(pGun, subObject) != (*pGun)[subObject]->data.gun.ubGunShotsLeft)
+			{
+				(*pGun)[subObject]->data.gun.ubGunState |= GS_WEAPON_BEING_RELOADED;
+			}
+			else
+			{
+				if((*pGun)[subObject]->data.gun.ubGunState & GS_RELOAD_STARTED_EMPTY)
+					(*pGun)[subObject]->data.gun.ubGunState |= GS_CARTRIDGE_IN_CHAMBER;
+				(*pGun)[subObject]->data.gun.ubGunState &= ~(GS_WEAPON_BEING_RELOADED | GS_RELOAD_STARTED_EMPTY);
+			}
+		}
+		else if(Weapon[pGun->usItem].swapClips == 0 && GetMagSize(pGun, subObject) != (*pGun)[0]->data.gun.ubGunShotsLeft)
+		{
+			(*pGun)[subObject]->data.gun.ubGunState &= ~GS_RELOAD_STARTED_EMPTY;
 			(*pGun)[subObject]->data.gun.ubGunState |= GS_WEAPON_BEING_RELOADED;
 			(*pGun)[subObject]->data.gun.ubGunState &= ~GS_CARTRIDGE_IN_CHAMBER;
 		}
 		else
 		{
-			(*pGun)[subObject]->data.gun.ubGunState &= ~GS_WEAPON_BEING_RELOADED;
+			(*pGun)[subObject]->data.gun.ubGunState &= ~(GS_WEAPON_BEING_RELOADED | GS_RELOAD_STARTED_EMPTY);
 			(*pGun)[subObject]->data.gun.ubGunState |= GS_CARTRIDGE_IN_CHAMBER;
 		}
 
@@ -3779,6 +3844,37 @@ INT8 FindAmmo( SOLDIERTYPE * pSoldier, UINT8 ubCalibre, UINT16 ubMagSize, UINT8 
 }
 
 
+// v1.14 (2026-12-27): rounds to add to a gun that is loaded one round at a time. Keeps to the ammo type in the gun, as any other type
+// would unload it first, and uses up the emptiest pack
+static INT8 FindSingleRounds( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, INT8 bExcludeSlot )
+{
+	INT8	bBest = NO_SLOT;
+	UINT16	usFewest = 0;
+
+	for ( INT8 bLoop = HANDPOS; bLoop < (INT8)pSoldier->inv.size(); ++bLoop )
+	{
+		OBJECTTYPE * pAmmo = &(pSoldier->inv[bLoop]);
+
+		if ( bLoop == bExcludeSlot || pAmmo->exists() == false || Item[pAmmo->usItem].usItemClass != IC_AMMO )
+			continue;
+
+		if ( Magazine[Item[pAmmo->usItem].ubClassIndex].ubCalibre != Weapon[pGun->usItem].ubCalibre || Magazine[Item[pAmmo->usItem].ubClassIndex].ubAmmoType != GetAmmoType( pGun ) )
+			continue;
+
+		for ( int i = 0; i < pAmmo->ubNumberOfObjects; ++i )
+		{
+			const UINT16 usShots = (*pAmmo)[i]->data.ubShotsLeft;
+			if ( usShots > 0 && ( bBest == NO_SLOT || usShots < usFewest ) )
+			{
+				bBest = bLoop;
+				usFewest = usShots;
+			}
+		}
+	}
+
+	return( bBest );
+}
+
 INT8 FindAmmoToReload( SOLDIERTYPE * pSoldier, INT8 bWeaponIn, INT8 bExcludeSlot )
 {
 	OBJECTTYPE *	pObj;
@@ -3808,6 +3904,14 @@ INT8 FindAmmoToReload( SOLDIERTYPE * pSoldier, INT8 bWeaponIn, INT8 bExcludeSlot
 	}
 	if ( Item[pObj->usItem].usItemClass == IC_GUN && !ItemIsCannon(pObj->usItem) )
 	{
+		// v1.14 (2026-12-27): an empty gun may still take any type below
+		if ( LoadsOneRoundAtATime( pSoldier, pObj ) )
+		{
+			bSlot = FindSingleRounds( pSoldier, pObj, bExcludeSlot );
+			if ( bSlot != NO_SLOT || (*pObj)[0]->data.gun.ubGunShotsLeft > 0 )
+				return( bSlot );
+		}
+
 		//MM: make reload use crates/boxes if not in combat...
 	 	if ( (gTacticalStatus.uiFlags & TURNBASED) && (gTacticalStatus.uiFlags & INCOMBAT) )
 			magSize = GetMagSize(pObj);
@@ -3970,11 +4074,20 @@ BOOLEAN AutoReload( SOLDIERTYPE * pSoldier, bool aReloadEvenIfNotEmpty )
 		return FALSE; // Greysa: We want to skip reloading if we attempted to unjam, regardless of outcome. Return value doesn't seem to matter as there doesn't seem to be any actual checks on the returned value. I picked FALSE as actual reload hasn't occurred
 	}
 
+	// v1.14 (2026-12-27): when loading round by round, the reload key adds the next round. The action is worked when we want to fire
+	if ( aReloadEvenIfNotEmpty && LoadsOneRoundAtATime( pSoldier, pObj ) && ((*pObj)[0]->data.gun.ubGunState & GS_WEAPON_BEING_RELOADED)
+		&& (*pObj)[0]->data.gun.ubGunShotsLeft > 0 && (*pObj)[0]->data.gun.ubGunShotsLeft < GetMagSize( pObj ) )
+	{
+		bSlot = FindSingleRounds( pSoldier, pObj, NO_SLOT );
+		if ( bSlot != NO_SLOT )
+			return( ReloadGun( pSoldier, pObj, &( pSoldier->inv[bSlot] ) ) );
+	}
+
 //<SB> manual recharge
 	if ((*pObj)[0]->data.gun.ubGunShotsLeft && !((*pObj)[0]->data.gun.ubGunState & GS_CARTRIDGE_IN_CHAMBER) )
 	{
 		(*pObj)[0]->data.gun.ubGunState |= GS_CARTRIDGE_IN_CHAMBER;
-		(*pObj)[0]->data.gun.ubGunState &= ~GS_WEAPON_BEING_RELOADED;
+		(*pObj)[0]->data.gun.ubGunState &= ~(GS_WEAPON_BEING_RELOADED | GS_RELOAD_STARTED_EMPTY);
 
 		INT16 sModifiedReloadAP = Weapon[Item[(pObj)->usItem].ubClassIndex].APsToReloadManually;
 

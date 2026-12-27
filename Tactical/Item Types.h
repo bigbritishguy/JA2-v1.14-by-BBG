@@ -225,6 +225,8 @@ typedef enum
 
 #define GS_CARTRIDGE_IN_CHAMBER				0x01
 #define GS_WEAPON_BEING_RELOADED			0x02
+// v1.14 (2026-12-27): this reload began with an empty gun, so filling it up also chambers a round
+#define GS_RELOAD_STARTED_EMPTY				0x04
 
 // Flugente: define for maximum temperature
 #define OVERHEATING_MAX_TEMPERATURE			60000.0f

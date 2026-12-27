@@ -268,6 +268,8 @@ BOOLEAN EvaluateValidMerge( UINT16 usMerge, UINT16 usItem, UINT16 * pusResult, U
 INT8 IsMedicalKitItem( OBJECTTYPE *pObject );
 
 BOOLEAN AutoReload( SOLDIERTYPE * pSoldier, bool aReloadEvenIfNotEmpty = true );
+// v1.14 (2026-12-27): TRUE if the player loads this gun one round at a time (tube shotguns, some bolt and lever actions)
+BOOLEAN LoadsOneRoundAtATime( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun );
 INT8 FindAmmoToReload( SOLDIERTYPE * pSoldier, INT8 bWeaponIn, INT8 bExcludeSlot );
 
 void SwapOutHandItem( SOLDIERTYPE * pSoldier );

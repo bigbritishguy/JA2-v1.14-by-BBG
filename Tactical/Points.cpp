@@ -2717,6 +2717,9 @@ void DeductAmmo( SOLDIERTYPE *pSoldier, OBJECTTYPE* pObj )
 			// Flugente: check for underbarrel weapons and use that object if necessary
 			OBJECTTYPE* pObjUsed = pSoldier->GetUsedWeapon( pObj );
 
+			// v1.14 (2026-12-27): firing ends a reload in progress, the next one costs its starting APs again
+			(*pObjUsed)[0]->data.gun.ubGunState &= ~(GS_WEAPON_BEING_RELOADED | GS_RELOAD_STARTED_EMPTY);
+
 			// Flugente: external feeding allows us to take ammo from somewhere other than our magazine, like a belt in our inventory our even another mercs
 			if ( gGameExternalOptions.ubExternalFeeding > 0 )
 			{
@@ -2905,7 +2908,10 @@ INT16 GetAPsToReloadGunWithAmmo( SOLDIERTYPE *pSoldier, OBJECTTYPE * pGun, OBJEC
 				reload = (INT16)(reload * (100 - gSkillTraitValues.ubAMReloadSpeedMagazines)/100);
 			}*/
 		}
-		if(usAllAPs == 1)
+		// v1.14 (2026-12-27): the player pays for one round per reload
+		if(LoadsOneRoundAtATime(pSoldier, pGun))
+			rounds = __min(rounds, 1);
+		else if(usAllAPs == 1)
 		{
 			for(int i = 1; i <= rounds; i++)
 			{
