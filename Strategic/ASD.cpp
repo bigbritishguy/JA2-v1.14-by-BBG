@@ -172,16 +172,16 @@ void UpdateASD( )
 		return;
 
 	// enemy helis are unlocked either by a cutscene OR if a minimum progress threshold has been reached
-	if ( !(gASD_Flags & ASDFACT_HELI_UNLOCKED) && HighestPlayerProgressPercentage( ) >= gGameExternalOptions.usEnemyHeliMinimumProgress )
+	if ( !(gASD_Flags & ASDFACT_HELI_UNLOCKED) && EnemyProgressPercentage( ) >= gGameExternalOptions.usEnemyHeliMinimumProgress )
 		SetASDFlag( ASDFACT_HELI_UNLOCKED );
 
-	if ( !(gASD_Flags & ASDFACT_JEEP_UNLOCKED) && HighestPlayerProgressPercentage( ) >= gGameExternalOptions.usJeepMinimumProgress )
+	if ( !(gASD_Flags & ASDFACT_JEEP_UNLOCKED) && EnemyProgressPercentage( ) >= gGameExternalOptions.usJeepMinimumProgress )
 		SetASDFlag( ASDFACT_JEEP_UNLOCKED );
 
-	if ( !(gASD_Flags & ASDFACT_TANK_UNLOCKED) && HighestPlayerProgressPercentage( ) >= gGameExternalOptions.usTankMinimumProgress )
+	if ( !(gASD_Flags & ASDFACT_TANK_UNLOCKED) && EnemyProgressPercentage( ) >= gGameExternalOptions.usTankMinimumProgress )
 		SetASDFlag( ASDFACT_TANK_UNLOCKED );
 
-	if ( !(gASD_Flags & ASDFACT_ROBOT_UNLOCKED) && HighestPlayerProgressPercentage( ) >= gGameExternalOptions.usRobotMinimumProgress )
+	if ( !(gASD_Flags & ASDFACT_ROBOT_UNLOCKED) && EnemyProgressPercentage( ) >= gGameExternalOptions.usRobotMinimumProgress )
 		SetASDFlag( ASDFACT_ROBOT_UNLOCKED );
 	
 	// determine whether we need to buy new toys
@@ -199,7 +199,7 @@ void ASDDecideOnPurchases()
 	INT32 needed_jeep = 0;
 	INT32 needed_robot = 0;
 
-	UINT16 highestplayerprogress = HighestPlayerProgressPercentage( );
+	UINT16 highestplayerprogress = EnemyProgressPercentage( );
 
 	// do we need new helis?
 	if ( gASD_Flags & ASDFACT_HELI_UNLOCKED && gGameExternalOptions.fEnemyHeliActive )

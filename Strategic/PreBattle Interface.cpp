@@ -794,7 +794,7 @@ void InitPreBattleInterface( GROUP *pBattleGroup, BOOLEAN fPersistantPBI )
 						{ 					
 							INT32 iChance;
 							// Basic chance - progress level/2 minus highest merc exp level*2, and 10% on top
-							iChance = (UINT8)( ((CurrentPlayerProgressPercentage() / 2 ) - bBestExpLevel*2 ) + 15 );
+							iChance = (UINT8)( ((EnemyCurrentProgressPercentage() / 2 ) - bBestExpLevel*2 ) + 15 );
 
 							if( pSector->uiFlags & SF_ENEMY_AMBUSH_LOCATION )
 								iChance += 20;

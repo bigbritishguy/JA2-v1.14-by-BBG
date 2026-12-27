@@ -1932,7 +1932,7 @@ BOOLEAN TacticalCopySoldierFromCreateStruct( SOLDIERTYPE *pSoldier, SOLDIERCREAT
 			INT32 iChance;
 			UINT8	ubProgress;
 
-			ubProgress = HighestPlayerProgressPercentage();
+			ubProgress = ProgressForSoldierClass( pSoldier->ubSoldierClass );
 
 			if ( ubProgress < 60 )
 			{
@@ -1966,7 +1966,7 @@ BOOLEAN TacticalCopySoldierFromCreateStruct( SOLDIERTYPE *pSoldier, SOLDIERCREAT
 			INT32 iChance;
 			UINT8	ubProgress;
 
-			ubProgress = HighestPlayerProgressPercentage();
+			ubProgress = ProgressForSoldierClass( pSoldier->ubSoldierClass );
 
 			if ( ubProgress < 60 )
 			{
@@ -2328,7 +2328,7 @@ INT8 CalcDifficultyModifier( UINT8 ubSoldierClass )
 	}
 	
 	// the progress returned ranges from 0 to 100
-	ubProgress = HighestPlayerProgressPercentage();
+	ubProgress = ProgressForSoldierClass( ubSoldierClass );
 
 	// bump it a bit once we've accomplished something (killed some enemies or taken an important sector)
 	if ( ubProgress > 0 )
@@ -4742,7 +4742,7 @@ BOOLEAN AssignTraitsToSoldier( SOLDIERTYPE *pSoldier, SOLDIERCREATE_STRUCT *pCre
 	BOOLEAN BTraitAssigned = FALSE;
 	BOOLEAN CTraitAssigned = FALSE;
 
-	ubProgress = HighestPlayerProgressPercentage( );
+	ubProgress = ProgressForSoldierClass( pSoldier->ubSoldierClass );
 	ubSolClass = pSoldier->ubSoldierClass;
 
 	// Flugente: soldier profiles - if any traits are in the xml, use them, but fill up empty slots afterwards

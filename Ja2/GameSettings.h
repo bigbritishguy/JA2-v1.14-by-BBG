@@ -716,6 +716,11 @@ typedef struct
 	UINT32 ubGameProgressPortionIncome;
 	UINT32 ubGameProgressPortionVisited;
 	UINT32 ubGameProgressMinimum;
+
+	// v1.14: the enemy's progress is limited by the number of captured towns
+	BOOLEAN fEnemyProgressCeiling;
+	UINT8 ubEnemyProgressCeilingBase;
+	UINT8 ubEnemyProgressCeilingPerTown;
 	INT32 bGameProgressModifier;
 
 	// Event settings

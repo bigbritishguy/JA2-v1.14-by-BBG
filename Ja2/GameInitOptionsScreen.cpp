@@ -2593,12 +2593,9 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 #define		GIO_INV_SETTING_Y						SECOND_COLUMN_Y
 #define		GIO_INV_SETTING_WIDTH					COMBO_WIDTH
 
-#define		GIO_PROGRESS_SETTING_X					SECOND_COLUMN_X + COMBO_X_OFFSET
-#define		GIO_PROGRESS_SETTING_Y					GIO_INV_SETTING_Y + COMBO_Y_OFFSET
-#define		GIO_PROGRESS_SETTING_WIDTH				COMBO_WIDTH
 
 #define		GIO_GUN_SETTING_X						SECOND_COLUMN_X + CHECK_X_OFFSET
-#define		GIO_GUN_SETTING_Y						GIO_PROGRESS_SETTING_Y + CHECK_Y_OFFSET
+#define		GIO_GUN_SETTING_Y						GIO_INV_SETTING_Y + CHECK_Y_OFFSET
 #define		GIO_GUN_SETTING_WIDTH					CHECK_WIDTH
 
 /*********************************
@@ -2630,7 +2627,6 @@ void RenderGIOSmallSelectionFrame(INT16 sX, INT16 sY)
 #define		JA2SP_DIFFICULTY_LEVEL					"DIFFICULTY_LEVEL"
 #define		JA2SP_BOBBY_RAY_QUALITY					"BOBBY_RAY_QUALITY"
 #define		JA2SP_BOBBY_RAY_QUANTITY				"BOBBY_RAY_QUANTITY"
-#define		JA2SP_PROGRESS_SPEED_OF_ITEM_CHOICES	"PROGRESS_SPEED_OF_ITEM_CHOICES"
 #define		JA2SP_SKILL_TRAITS						"SKILL_TRAITS"
 #define		JA2SP_INVENTORY_ATTACHMENTS				"INVENTORY_ATTACHMENTS"
 #define		JA2SP_GAME_STYLE						"GAME_STYLE"
@@ -2667,17 +2663,6 @@ enum
 	GIO_EXTREME_IRON_MAN,
 
 	NUM_SAVE_OPTIONS,
-};
-
-enum
-{
-	GIO_PROGRESS_VERY_SLOW,
-	GIO_PROGRESS_SLOW,
-	GIO_PROGRESS_NORMAL,
-	GIO_PROGRESS_FAST,
-	GIO_PROGRESS_VERY_FAST,
-
-	NUM_PROGRESS_OPTIONS,
 };
 
 // New inventory options
@@ -2760,7 +2745,6 @@ INT8 iCurrentDifficulty;
 INT8 iCurrentExtraDifficultySetting;
 INT8 iCurrentBRQualitySetting;
 INT8 iCurrentBRQuantitySetting;
-INT8 iCurrentProgressSetting;
 INT8 iCurrentInventorySetting;
 INT8 iCurrentSquadSize;
 
@@ -2807,10 +2791,6 @@ INT32 giGIOBRQuantitySettingButtonImage[ 2 ];
 void BtnGIOBRQuantitySettingLeftCallback( GUI_BUTTON *btn,INT32 reason );
 void BtnGIOBRQuantitySettingRightCallback( GUI_BUTTON *btn,INT32 reason );
 
-UINT32 giGIOProgressSettingButton[ 2 ];
-INT32 giGIOProgressSettingButtonImage[ 2 ];
-void BtnGIOProgressSettingLeftCallback( GUI_BUTTON *btn,INT32 reason );
-void BtnGIOProgressSettingRightCallback( GUI_BUTTON *btn,INT32 reason );
 
 UINT32 giGIOInventorySettingButton [ 2 ];
 INT32 giGIOInventorySettingButtonImage [ 2 ];
@@ -2910,8 +2890,6 @@ UINT32	GameInitOptionsScreenInit( void )
 	// Bobby Ray Quantity (Default: Great = 2)
 	gGameOptions.ubBobbyRayQuantity = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_BOBBY_RAY_QUANTITY, 2);	 
 	
-	// Progress Speed of Item Choices (Default: Normal)
-	gGameOptions.ubProgressSpeedOfItemsChoices =  (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_PROGRESS_SPEED_OF_ITEM_CHOICES, ITEM_PROGRESS_NORMAL);
 
 	// Skill Traits
 	UINT8 ubTraitSystem = (UINT8)props.getIntProperty(JA2SP_INI_INITIAL_SECTION, JA2SP_SKILL_TRAITS, 1);
@@ -3257,29 +3235,6 @@ BOOLEAN		EnterGIOScreen()
 
 	iCurrentBRQualitySetting = gGameOptions.ubBobbyRayQuality;
 	iCurrentBRQuantitySetting = gGameOptions.ubBobbyRayQuantity;
-
-	///////////////////////////////////////////////////////////////////////////////////////////////////////
-	// ITEM PROGRESS SETTING
-	
-	giGIOProgressSettingButtonImage[ 0 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 0 ], -1,0,-1,1,-1 );
-	giGIOProgressSettingButtonImage[ 1 ]=	UseLoadedButtonImage( giGIODifficultyButtonImage[ 1 ], -1,2,-1,3,-1 );
-
-	// left button - decrement BR level
-	giGIOProgressSettingButton[ 0 ] = QuickCreateButton( giGIOProgressSettingButtonImage[ 0 ], GIO_PROGRESS_SETTING_X + 39, GIO_PROGRESS_SETTING_Y ,
-										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
-										BtnGenericMouseMoveButtonCallback, (GUI_CALLBACK)BtnGIOProgressSettingLeftCallback );
-
-	// right button - increment BR level
-	giGIOProgressSettingButton[ 1 ] = QuickCreateButton( giGIOProgressSettingButtonImage[ 1 ], GIO_PROGRESS_SETTING_X + 158, GIO_PROGRESS_SETTING_Y ,
-										BUTTON_TOGGLE, MSYS_PRIORITY_HIGHEST - 1,
-										BtnGenericMouseMoveButtonCallback, (GUI_CALLBACK)BtnGIOProgressSettingRightCallback );
-
-	// set user data
-	MSYS_SetBtnUserData(giGIOProgressSettingButton[0],0, 0 );
-	MSYS_SetBtnUserData(giGIOProgressSettingButton[1],0, 1 );
-
-	// set initial value
-	iCurrentProgressSetting = gGameOptions.ubProgressSpeedOfItemsChoices;
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////
 	// OLD/NEW INVENTORY SETTING
@@ -3864,93 +3819,7 @@ void BtnGIOInventorySettingRightCallback( GUI_BUTTON *btn,INT32 reason )
 	}
 }
 
-void BtnGIOProgressSettingLeftCallback( GUI_BUTTON *btn,INT32 reason )
-{
-	if (!(btn->uiFlags & BUTTON_ENABLED))
-		return;
 
-	if( reason & MSYS_CALLBACK_REASON_LBUTTON_REPEAT )
-	{
-		if ( iCurrentProgressSetting > 0 )
-		{
-			PlayButtonSound( giGIOProgressSettingButton[0], BUTTON_SOUND_CLICKED_ON );
-
-			iCurrentProgressSetting--;
-			gfReRenderGIOScreen =TRUE;
-		}
-		else
-		{
-			PlayButtonSound( giGIOProgressSettingButton[0], BUTTON_SOUND_DISABLED_CLICK );
-		}
-	}
-	else if( reason & MSYS_CALLBACK_REASON_LBUTTON_DWN )
-	{
-		btn->uiFlags|=(BUTTON_CLICKED_ON);
-
-		if ( iCurrentProgressSetting > 0 )
-		{
-			PlayButtonSound( giGIOProgressSettingButton[0], BUTTON_SOUND_CLICKED_ON );
-
-			iCurrentProgressSetting--;
-			gfReRenderGIOScreen =TRUE;
-		}
-		else
-		{
-			PlayButtonSound( giGIOProgressSettingButton[0], BUTTON_SOUND_DISABLED_CLICK );
-		}
-	}
-	else if( reason & MSYS_CALLBACK_REASON_LBUTTON_UP )
-	{
-		if (btn->uiFlags & BUTTON_CLICKED_ON)
-		{
-			btn->uiFlags&=~(BUTTON_CLICKED_ON);
-		}
-	}
-}
-
-void BtnGIOProgressSettingRightCallback( GUI_BUTTON *btn,INT32 reason )
-{
-	if (!(btn->uiFlags & BUTTON_ENABLED))
-		return;
-
-	if( reason & MSYS_CALLBACK_REASON_LBUTTON_REPEAT )
-	{
-		if ( iCurrentProgressSetting < GIO_PROGRESS_VERY_FAST )
-		{
-			PlayButtonSound( giGIOProgressSettingButton[1], BUTTON_SOUND_CLICKED_ON );
-
-			iCurrentProgressSetting++;
-			gfReRenderGIOScreen =TRUE;
-		}
-		else
-		{
-			PlayButtonSound( giGIOProgressSettingButton[1], BUTTON_SOUND_DISABLED_CLICK );
-		}
-	}
-	else if( reason & MSYS_CALLBACK_REASON_LBUTTON_DWN )
-	{
-		btn->uiFlags|=(BUTTON_CLICKED_ON);
-
-		if ( iCurrentProgressSetting < GIO_PROGRESS_VERY_FAST )
-		{
-			PlayButtonSound( giGIOProgressSettingButton[1], BUTTON_SOUND_CLICKED_ON );
-
-			iCurrentProgressSetting++;
-			gfReRenderGIOScreen =TRUE;
-		}
-		else
-		{
-			PlayButtonSound( giGIOProgressSettingButton[1], BUTTON_SOUND_DISABLED_CLICK );
-		}
-	}
-	else if( reason & MSYS_CALLBACK_REASON_LBUTTON_UP )
-	{
-		if (btn->uiFlags & BUTTON_CLICKED_ON)
-		{
-			btn->uiFlags&=~(BUTTON_CLICKED_ON);
-		}
-	}
-}
 
 void BtnGIOOldTraitsCallback(GUI_BUTTON *btn,INT32 reason)
 {
@@ -4226,11 +4095,6 @@ BOOLEAN		ExitGIOScreen()
 	UnloadButtonImage( giGIOBRQuantitySettingButtonImage[0] );
 	UnloadButtonImage( giGIOBRQuantitySettingButtonImage[1] );
 
-	// Destroy Progress setting buttons
-	RemoveButton( giGIOProgressSettingButton[0] );
-	RemoveButton( giGIOProgressSettingButton[1] );
-	UnloadButtonImage( giGIOProgressSettingButtonImage[0] );
-	UnloadButtonImage( giGIOProgressSettingButtonImage[1] );
 	
 	// Destroy Traits setting buttons
 	for( cnt=0; cnt<NUM_TRAIT_OPTIONS; cnt++)
@@ -4358,7 +4222,6 @@ BOOLEAN		RenderGIOScreen()
 	RestoreExternBackgroundRect( GIO_DIF_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_DIF_SETTING_Y-3, 120, 20 );
 	RestoreExternBackgroundRect( GIO_BR_QUALITY_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_BR_QUALITY_SETTING_Y-3, 120, 20 );
 	RestoreExternBackgroundRect( GIO_BR_QUANTITY_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_BR_QUANTITY_SETTING_Y-3, 120, 20 );
-	RestoreExternBackgroundRect( GIO_PROGRESS_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_PROGRESS_SETTING_Y-3, 120, 20 );	
 	RestoreExternBackgroundRect( GIO_INV_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_INV_SETTING_Y-3, 120, 20 );
 	RestoreExternBackgroundRect( GIO_SQUAD_SIZE_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_SQUAD_SIZE_SETTING_Y-3, 120, 20 );
 	RestoreExternBackgroundRect( GIO_IRON_MAN_SETTING_X+GIO_OFFSET_TO_TEXT + 20, GIO_IRON_MAN_SETTING_Y-3, 120, 20 );
@@ -4408,11 +4271,6 @@ BOOLEAN		RenderGIOScreen()
 	RenderGIOSmallSelectionFrame( (GIO_BR_QUANTITY_SETTING_X + 36), (GIO_BR_QUANTITY_SETTING_Y - 3) );
 	DisplayWrappedString( (UINT16)(GIO_BR_QUANTITY_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (UINT16)(GIO_BR_QUANTITY_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_BR_QUANTITY_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_BR_QUANTITY_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 	DisplayWrappedString( (UINT16)(GIO_BR_QUANTITY_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_BR_QUANTITY_SETTING_Y+6), GIO_BR_QUANTITY_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, quantityText, FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
-
-	// Display Progress Setting texts
-	RenderGIOSmallSelectionFrame( (GIO_PROGRESS_SETTING_X + 36), (GIO_PROGRESS_SETTING_Y - 3) );
-	DisplayWrappedString( (UINT16)(GIO_PROGRESS_SETTING_X+GIO_OFFSET_TO_TEXT - 6), (UINT16)(GIO_PROGRESS_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE - 12), GIO_PROGRESS_SETTING_WIDTH + 14, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_PROGRESS_TITLE_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
-	DisplayWrappedString( (UINT16)(GIO_PROGRESS_SETTING_X+GIO_OFFSET_TO_TEXT + 1), (GIO_PROGRESS_SETTING_Y+6), GIO_PROGRESS_SETTING_WIDTH, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ iCurrentProgressSetting + GIO_PROGRESS_VERY_SLOW_TEXT ], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
 
 	// Old/new traits system
 	DisplayWrappedString( (GIO_TRAITS_SETTING_X - 6), (UINT16)(GIO_TRAITS_SETTING_Y-GIO_GAP_BN_SETTINGS + GIO_TITLE_DISTANCE), GIO_TRAITS_SETTING_WIDTH + 14, 2, GIO_TOGGLE_TEXT_FONT, GIO_TOGGLE_TEXT_COLOR, gzGIOScreenText[ GIO_TRAITS_TEXT], FONT_MCOLOR_BLACK, FALSE, CENTER_JUSTIFIED );
@@ -4679,7 +4537,6 @@ void DoneFadeOutForExitGameInitOptionScreen( void )
 	
 	// SANDRO - added following:
 	gGameOptions.fNewTraitSystem = GetCurrentTraitsOptionButtonSetting();
-	gGameOptions.ubProgressSpeedOfItemsChoices = min( GIO_PROGRESS_VERY_FAST, iCurrentProgressSetting );
 	
 	gubGIOExitScreen = INTRO_SCREEN;
 

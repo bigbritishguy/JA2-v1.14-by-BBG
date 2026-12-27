@@ -3170,7 +3170,7 @@ void SectorAddAssassins( INT16 sMapX, INT16 sMapY, INT16 sMapZ )
 		return;
 
 	// only possible if a certain progress has been reached - the queen only sends out assassins after a while
-	if ( HighestPlayerProgressPercentage() < gGameExternalOptions.usAssassinMinimumProgress )
+	if ( EnemyProgressPercentage() < gGameExternalOptions.usAssassinMinimumProgress )
 		return;
 
 	// not in underground sectors

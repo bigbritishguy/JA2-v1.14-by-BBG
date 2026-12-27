@@ -2066,6 +2066,11 @@ void LoadGameExternalOptions()
 	// Flat modifier to Current Progress.
 	gGameExternalOptions.bGameProgressModifier					= iniReader.ReadInteger("Strategic Progress Settings","GAME_PROGRESS_MODIFIER", 0, -100, 100);
 
+	// v1.14: the enemy's progress is limited by the number of captured towns
+	gGameExternalOptions.fEnemyProgressCeiling					= iniReader.ReadBoolean("Strategic Progress Settings","ENEMY_PROGRESS_CEILING", TRUE);
+	gGameExternalOptions.ubEnemyProgressCeilingBase				= iniReader.ReadInteger("Strategic Progress Settings","ENEMY_PROGRESS_CEILING_BASE", 25, 0, 100);
+	gGameExternalOptions.ubEnemyProgressCeilingPerTown			= iniReader.ReadInteger("Strategic Progress Settings","ENEMY_PROGRESS_CEILING_PER_TOWN", 10, 0, 100);
+
 	//Global game events 
 	gGameExternalOptions.ubGameProgressStartMadlabQuest			= iniReader.ReadInteger("Strategic Progress Settings","GAME_PROGRESS_START_MADLAB_QUEST",35, 0, 100);
 	gGameExternalOptions.ubGameProgressMikeAvailable			= iniReader.ReadInteger("Strategic Progress Settings","GAME_PROGRESS_MIKE_AVAILABLE",50, 0, 100);
@@ -4334,6 +4339,7 @@ void DisplayGameSettings( )
 	else
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s: %s (%dx)", gzGIOScreenText[ GIO_BR_QUANTITY_TEXT ], gzGIOScreenText[ GIO_BR_AWESOME_TEXT ], gGameOptions.ubBobbyRayQuantity );
 
+#ifdef JA2UB	// v1.14: no longer an option in the main campaign
 	// Item Progress Speed Option
 	switch( gGameOptions.ubProgressSpeedOfItemsChoices )
 	{
@@ -4353,6 +4359,7 @@ void DisplayGameSettings( )
 			ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s: %s", gzGIOScreenText[ GIO_PROGRESS_TITLE_TEXT ], gzGIOScreenText[ GIO_PROGRESS_VERY_FAST_TEXT ] );
 			break;
 	}
+#endif
 
 	// Iron Man Mode
 	//ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"%s: %s", gzGIOScreenText[ GIO_GAME_SAVE_STYLE_TEXT ], gzGIOScreenText[ GIO_SAVE_ANYWHERE_TEXT + gGameOptions.fIronManMode ] );
@@ -4384,6 +4391,12 @@ void DisplayGameSettings( )
 
 	if (!is_networked)
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, gzLateLocalizedString[58], CurrentPlayerProgressPercentage(), HighestPlayerProgressPercentage() );
+
+#ifndef JA2UB
+	// v1.14: let the player see how far the enemy may go
+	if ( !is_networked && gGameExternalOptions.fEnemyProgressCeiling )
+		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, L"Enemy progress: %d%% (limit from captured towns: %d%%)", EnemyProgressPercentage(), EnemyProgressCeiling() );
+#endif
 
 //#ifdef _DEBUG
 //	// WDS - Add debug output here

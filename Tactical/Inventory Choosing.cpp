@@ -276,6 +276,17 @@ void GenerateRandomEquipment( SOLDIERCREATE_STRUCT *pp, INT8 bSoldierClass, INT8
 	if (bSoldierClass >= SOLDIER_CLASS_ADMINISTRATOR && bSoldierClass <= SOLDIER_CLASS_ARMY)
 		bEquipmentModifier += RebelCommand::GetEnemyEquipmentCoolnessModifier();
 
+#ifndef JA2UB
+	// v1.14: There used to be an option for this when starting a new campaign. What was called "Slow" is now the rule, the difficulty level does
+	// the rest: every step raises the equipment by one level, see CalcDifficultyModifier().
+	const UINT8 ubProgress = ProgressForSoldierClass( bSoldierClass );
+	if ( ubProgress < 10 )
+		bEquipmentModifier -= 3;
+	else if ( ubProgress < 40 )
+		bEquipmentModifier -= 2;
+	else if ( ubProgress < 80 )
+		bEquipmentModifier -= 1;
+#else
 	switch( gGameOptions.ubProgressSpeedOfItemsChoices )
 	{
 		case ITEM_PROGRESS_VERY_SLOW:
@@ -321,6 +332,7 @@ void GenerateRandomEquipment( SOLDIERCREATE_STRUCT *pp, INT8 bSoldierClass, INT8
 		default:
 			break;
 	}
+#endif
 
 	switch( bSoldierClass )
 	{
@@ -864,7 +876,7 @@ void ChooseWeaponForSoldierCreateStruct( SOLDIERCREATE_STRUCT *pp, INT8 bWeaponC
 			{
 				usGunIndex = pp->Inv[ i ].usItem;
 				ubChanceStandardAmmo = 100 - (bWeaponClass * -9);		// weapon class is negative!
-				usAmmoIndex = RandomMagazine( usGunIndex, ubChanceStandardAmmo, max(Item[usGunIndex].ubCoolness, HighestPlayerProgressPercentage() / 10 + 3), pp->ubSoldierClass);
+				usAmmoIndex = RandomMagazine( usGunIndex, ubChanceStandardAmmo, max(Item[usGunIndex].ubCoolness, ProgressForSoldierClass( pp->ubSoldierClass ) / 10 + 3), pp->ubSoldierClass);
 		
 				if ( usAmmoIndex <= 0 )
 					usAmmoIndex = DefaultMagazine(usGunIndex);
@@ -924,14 +936,14 @@ void ChooseWeaponForSoldierCreateStruct( SOLDIERCREATE_STRUCT *pp, INT8 bWeaponC
 		case SOLDIER_CLASS_BANDIT:
 			//Admins/Troops: 60-75% + 1% every 4% progress
 			bStatus = (INT8)(60 + Random( 16 ));
-			bStatus += (INT8)(HighestPlayerProgressPercentage() / 4);
+			bStatus += (INT8)(ProgressForSoldierClass( pp->ubSoldierClass ) / 4);
 			bStatus = (INT8)min( 100, bStatus );
 			break;
 		case SOLDIER_CLASS_ELITE:
 		case SOLDIER_CLASS_ELITE_MILITIA:
 			//85-90% +  1% every 10% progress
 			bStatus = (INT8)(85 + Random( 6 ));
-			bStatus += (INT8)(HighestPlayerProgressPercentage() / 10);
+			bStatus += (INT8)(ProgressForSoldierClass( pp->ubSoldierClass ) / 10);
 			bStatus = (INT8)min( 100, bStatus );
 			break;
 		case SOLDIER_CLASS_ZOMBIE:
@@ -1112,7 +1124,7 @@ void ChooseWeaponForSoldierCreateStruct( SOLDIERCREATE_STRUCT *pp, INT8 bWeaponC
 		//		break;
 		//}
 
-		usAmmoIndex = RandomMagazine( &pp->Inv[HANDPOS], ubChanceStandardAmmo, max(Item[usGunIndex].ubCoolness, HighestPlayerProgressPercentage() / 10 + 3 ), pp->ubSoldierClass);
+		usAmmoIndex = RandomMagazine( &pp->Inv[HANDPOS], ubChanceStandardAmmo, max(Item[usGunIndex].ubCoolness, ProgressForSoldierClass( pp->ubSoldierClass ) / 10 + 3 ), pp->ubSoldierClass);
 
 		if ( usAmmoIndex <= 0 )
 			usAmmoIndex = DefaultMagazine(usGunIndex);
@@ -1170,7 +1182,7 @@ void ChooseGrenadesForSoldierCreateStruct( SOLDIERCREATE_STRUCT *pp, INT8 bGrena
 			// sevenfm: more variety for mortar shells
 			for (int i = 0; i < bGrenades; i++)
 			{
-				usItem = PickARandomLaunchable(itemMortar);
+				usItem = PickARandomLaunchable( itemMortar, ProgressForSoldierClass( pp->ubSoldierClass ) );
 				if (usItem > 0)
 				{
 					CreateItems(usItem, (INT8)(80 + Random(21)), 1, &gTempObject);
@@ -1193,7 +1205,7 @@ void ChooseGrenadesForSoldierCreateStruct( SOLDIERCREATE_STRUCT *pp, INT8 bGrena
 		// return here in any case
 		if (itemRPG > 0 )
 		{
-			usItem = PickARandomLaunchable ( itemRPG );
+			usItem = PickARandomLaunchable( itemRPG, ProgressForSoldierClass( pp->ubSoldierClass ) );
 			if ( usItem > 0 )
 			{
 				for ( int i = 0; i < bGrenades; i++ )
@@ -1223,7 +1235,7 @@ void ChooseGrenadesForSoldierCreateStruct( SOLDIERCREATE_STRUCT *pp, INT8 bGrena
 		{
 			count = min(1 + Random(2), bGrenades);
 
-			usItem = PickARandomLaunchable ( itemGrenadeLauncher );
+			usItem = PickARandomLaunchable( itemGrenadeLauncher, ProgressForSoldierClass( pp->ubSoldierClass ) );
 			if ( usItem > 0 && count > 0 )
 			{
 				CreateItems( usItem, (INT8)(ubBaseQuality + Random( ubQualityVariation )), count, &gTempObject );
@@ -4476,7 +4488,7 @@ void TakeMilitiaEquipmentfromSector( INT16 sMapX, INT16 sMapY, INT8 sMapZ, SOLDI
 			else
 				ubChanceStandardAmmo = 100 - (Random(9) * 9);
 
-			usAmmoIndex = RandomMagazine( &pp->Inv[HANDPOS], ubChanceStandardAmmo, max(Item[usGunIndex].ubCoolness, HighestPlayerProgressPercentage() / 10 + 3 ), pp->ubSoldierClass);
+			usAmmoIndex = RandomMagazine( &pp->Inv[HANDPOS], ubChanceStandardAmmo, max(Item[usGunIndex].ubCoolness, ProgressForSoldierClass( pp->ubSoldierClass ) / 10 + 3 ), pp->ubSoldierClass);
 
 			if ( usAmmoIndex <= 0 )
 				usAmmoIndex = DefaultMagazine(usGunIndex);

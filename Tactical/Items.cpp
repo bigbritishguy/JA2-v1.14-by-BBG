@@ -12602,12 +12602,17 @@ UINT16 LowestLaunchableCoolness(UINT16 launcherIndex)
 
 UINT16 PickARandomLaunchable(UINT16 itemIndex)
 {
+	return PickARandomLaunchable( itemIndex, HighestPlayerProgressPercentage() );
+}
+
+UINT16 PickARandomLaunchable(UINT16 itemIndex, UINT8 ubProgress)
+{
 	UINT16 usNumMatches = 0;
 	UINT16 usRandom = 0;
 	UINT16 lowestCoolness = LowestLaunchableCoolness(itemIndex);
 
 	BOOLEAN isnight = NightTime();
-	UINT16 maxcoolness = max( HighestPlayerProgressPercentage() / 10, lowestCoolness );
+	UINT16 maxcoolness = max( ubProgress / 10, lowestCoolness );
 
 	std::vector<UINT16> legalvec;
 	for ( UINT16 i = 0; i < gMAXITEMS_READ; ++i )

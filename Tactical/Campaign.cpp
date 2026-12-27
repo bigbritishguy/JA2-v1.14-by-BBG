@@ -38,6 +38,9 @@
 #endif
 
 #include "GameInitOptionsScreen.h"
+#include "connect.h"					// v1.14: is_networked
+#include "Strategic Town Loyalty.h"	// v1.14: IsTownUnderCompleteControlByPlayer()
+#include "Auto Resolve.h"				// v1.14: GetCurrentBattleSectorXYZ()
 
 
 
@@ -1657,6 +1660,60 @@ UINT8 HighestPlayerProgressPercentage(void)
 	return(gStrategicStatus.ubHighestProgress);
 }
 
+extern BOOLEAN gfTownUsesLoyalty[MAX_TOWNS];
+extern BOOLEAN gfMilitiaAllowedInTown[MAX_TOWNS];
+
+UINT8 EnemyProgressCeiling(void)
+{
+#ifndef JA2UB
+	if ( !gGameExternalOptions.fEnemyProgressCeiling || is_networked || gfEditMode )
+		return 100;
+
+	// Everything goes once the player attacks the capital, or holds a part of it
+	const INT8 bCapital = GetTownIdForSector( gModSettings.ubSAISpawnSectorX, gModSettings.ubSAISpawnSectorY );
+	if ( bCapital != BLANK_SECTOR )
+	{
+		if ( GetTownSectorsUnderControl( bCapital ) > 0 )
+			return 100;
+
+		INT16 sSectorX, sSectorY, sSectorZ;
+		if ( GetCurrentBattleSectorXYZ( &sSectorX, &sSectorY, &sSectorZ ) && sSectorX > 0 && sSectorY > 0 && GetTownIdForSector( sSectorX, sSectorY ) == bCapital )
+			return 100;
+	}
+
+	// Count the towns that are completely in the player's hands. Only real towns, so no prisons, villages without militia and the like
+	INT32 iCeiling = gGameExternalOptions.ubEnemyProgressCeilingBase;
+	for ( INT8 bTown = FIRST_TOWN; bTown < NUM_TOWNS; ++bTown )
+	{
+		if ( bTown != bCapital && gfTownUsesLoyalty[ bTown ] && gfMilitiaAllowedInTown[ bTown ] && GetTownSectorSize( bTown ) > 0 && IsTownUnderCompleteControlByPlayer( bTown ) )
+			iCeiling += gGameExternalOptions.ubEnemyProgressCeilingPerTown;
+	}
+
+	return (UINT8)__min( 100, iCeiling );
+#else
+	return 100;
+#endif
+}
+
+UINT8 EnemyProgressPercentage(void)
+{
+	const UINT8 ubProgress = HighestPlayerProgressPercentage();
+	const UINT8 ubCeiling = EnemyProgressCeiling();
+	return __min( ubProgress, ubCeiling );
+}
+
+UINT8 EnemyCurrentProgressPercentage(void)
+{
+	const UINT8 ubProgress = CurrentPlayerProgressPercentage();
+	const UINT8 ubCeiling = EnemyProgressCeiling();
+	return __min( ubProgress, ubCeiling );
+}
+
+UINT8 ProgressForSoldierClass( UINT8 ubSoldierClass )
+{
+	return SOLDIER_CLASS_MILITIA( ubSoldierClass ) ? HighestPlayerProgressPercentage() : EnemyProgressPercentage();
+}
+
 // monitors the highest level of progress that player has achieved so far (checking hourly),
 // as opposed to his immediate situation (which may be worse if he's suffered a setback).
 void HourlyProgressUpdate(void)
@@ -1679,6 +1736,7 @@ void HourlyProgressUpdate(void)
 			HandleScientistAWOLMeanwhileScene();
 		}
 #endif
+#ifdef JA2UB
 		// at 50% make Mike available to the strategic AI
 		if ( ubCurrentProgress >= gGameExternalOptions.ubGameProgressMikeAvailable && gStrategicStatus.ubHighestProgress < gGameExternalOptions.ubGameProgressMikeAvailable )
 		{
@@ -1687,6 +1745,8 @@ void HourlyProgressUpdate(void)
 				SetFactTrue( FACT_MIKE_AVAILABLE_TO_ARMY );
 			}
 		}
+
+#endif
 
 		// at 70% add Iggy to the world
 		if ( ubCurrentProgress >= gGameExternalOptions.ubGameProgressIggyAvaliable && gStrategicStatus.ubHighestProgress < gGameExternalOptions.ubGameProgressIggyAvaliable )
@@ -1699,6 +1759,7 @@ void HourlyProgressUpdate(void)
 			}
 		}
 
+#ifdef JA2UB
 		// Flugente: on certain progress levels, the queen decides to initiate major attacks
 		if ( ubCurrentProgress >= gGameExternalOptions.ubGameProgressOffensiveStage1 && gStrategicStatus.ubHighestProgress < gGameExternalOptions.ubGameProgressOffensiveStage1 )
 		{
@@ -1712,6 +1773,8 @@ void HourlyProgressUpdate(void)
 				ExecuteStrategicAIAction( NPC_ACTION_GLOBAL_OFFENSIVE_2, 0, 0 );
 		}
 
+#endif
+
 		// Flugente: our resources slowly lose their value
 		DevalueResources( gStrategicStatus.ubHighestProgress, ubCurrentProgress );
 
@@ -1720,6 +1783,22 @@ void HourlyProgressUpdate(void)
 		// debug message
 		ScreenMsg( MSG_FONT_RED, MSG_DEBUG, L"New player progress record: %d%%", gStrategicStatus.ubHighestProgress );
 	}
+
+#ifndef JA2UB
+	// v1.14: What the queen does depends on her own progress, which can also rise because the player has captured a town. So check this every
+	// hour and not only on a new record. The facts make sure that everything happens only once.
+	const UINT8 ubEnemyProgress = EnemyProgressPercentage();
+
+	// make Mike available to the strategic AI
+	if ( ubEnemyProgress >= gGameExternalOptions.ubGameProgressMikeAvailable && gubFact[ FACT_MIKE_AVAILABLE_TO_ARMY ] == 0 )
+		SetFactTrue( FACT_MIKE_AVAILABLE_TO_ARMY );
+
+	// Flugente: on certain progress levels, the queen decides to initiate major attacks
+	if ( ubEnemyProgress >= gGameExternalOptions.ubGameProgressOffensiveStage1 && !CheckFact( FACT_GLOBAL_OFFENSIVE_1_ORDERED, 0 ) )
+		ExecuteStrategicAIAction( NPC_ACTION_GLOBAL_OFFENSIVE_1, 0, 0 );
+	else if ( ubEnemyProgress >= gGameExternalOptions.ubGameProgressOffensiveStage2 && !CheckFact( FACT_GLOBAL_OFFENSIVE_2_ORDERED, 0 ) )
+		ExecuteStrategicAIAction( NPC_ACTION_GLOBAL_OFFENSIVE_2, 0, 0 );
+#endif
 }
 
 

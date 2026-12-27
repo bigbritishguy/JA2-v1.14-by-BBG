@@ -3529,7 +3529,7 @@ void EvaluateQueenSituation()
 		{
 			//Queen has run out of reinforcements. Simulate recruiting and training new troops
 			uiOffset *= 10;
-			giReinforcementPool += ( zDiffSetting[gGameOptions.ubDifficultyLevel].iQueenPoolBaseIncrementSizePerDifficultyLevel ) * ( 100 + CurrentPlayerProgressPercentage() ) / 100;
+			giReinforcementPool += ( zDiffSetting[gGameOptions.ubDifficultyLevel].iQueenPoolBaseIncrementSizePerDifficultyLevel ) * ( 100 + EnemyCurrentProgressPercentage() ) / 100;
 			AddStrategicEvent( EVENT_EVALUATE_QUEEN_SITUATION, GetWorldTotalMin() + uiOffset, 0 );
 			return;
 		}
@@ -4279,7 +4279,7 @@ void EvolveQueenPriorityPhase( BOOLEAN fForceChange )
 	UINT8 ubOwned[ MAX_ARMY_COMPOSITIONS ];
 	UINT8 ubTotal[ MAX_ARMY_COMPOSITIONS ];
 	UINT8 ubNewPhase;
-	ubNewPhase = CurrentPlayerProgressPercentage() / 10;
+	ubNewPhase = EnemyCurrentProgressPercentage() / 10;
 	INT32 iMaxEnemyGroupSize = gGameExternalOptions.iMaxEnemyGroupSize;
 DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Strategic7");
 
@@ -5170,7 +5170,7 @@ void ExecuteStrategicAIAction( UINT16 usActionCode, INT16 sSectorX, INT16 sSecto
 				
 				ubNumSoldiers = ( gubMinEnemyGroupSize + 
 								  difficultyMod * 3 + 
-								  Random(HighestPlayerProgressPercentage() / 5) +
+								  Random(EnemyProgressPercentage() / 5) +
 								  Random(option1 / 5)
 								 );
 
@@ -5330,14 +5330,14 @@ void ExecuteStrategicAIAction( UINT16 usActionCode, INT16 sSectorX, INT16 sSecto
 
 		case NPC_ACTION_SEND_TROOPS_TO_SAM:
 			ubSectorID = (UINT8)SECTOR( sSectorX, sSectorY );
-			ubNumSoldiers = (UINT8)( gubMinEnemyGroupSize + difficultyMod + HighestPlayerProgressPercentage() / 15 );
+			ubNumSoldiers = (UINT8)( gubMinEnemyGroupSize + difficultyMod + EnemyProgressPercentage() / 15 );
 			//Madd: unlimited reinforcements?
 			if ( !gfUnlimitedTroops )
 				giReinforcementPool -= ubNumSoldiers;
 
 			UINT16 ubNumTroops, ubNumElites;
 			// set the type to patrol as we're manually tuning the group composition here (100% elites + ASD upgrades)
-			InitializeGroup(GROUP_TYPE_PATROL, ubNumSoldiers, ubNumTroops, ubNumElites, ubNumRobots, ubNumJeeps, ubNumTanks, Random(10*100) < difficultyMod * HighestPlayerProgressPercentage());
+			InitializeGroup(GROUP_TYPE_PATROL, ubNumSoldiers, ubNumTroops, ubNumElites, ubNumRobots, ubNumJeeps, ubNumTanks, Random(10*100) < difficultyMod * EnemyProgressPercentage());
 
 			giReinforcementPool = max( giReinforcementPool, 0 );
 			pGroup = CreateNewEnemyGroupDepartingFromSector( SECTOR( gModSettings.ubSAISpawnSectorX, gModSettings.ubSAISpawnSectorY ), 0, 0, ubNumSoldiers, ubNumRobots, ubNumTanks, ubNumJeeps );
@@ -6278,7 +6278,7 @@ void UpgradeAdminsToTroops()
 	// on normal, AI evaluates approximately every 10 hrs.	There are about 130 administrators seeded on the map.
 	// Some of these will be killed by the player.
 
-	UINT8 highestplayerprogress = HighestPlayerProgressPercentage( );
+	UINT8 highestplayerprogress = EnemyProgressPercentage( );
 
 	// check all garrisons for administrators
 	if ( zDiffSetting[gGameOptions.ubDifficultyLevel].bUpgradeGarrisonsAdminsToTroops || highestplayerprogress >= zDiffSetting[gGameOptions.ubDifficultyLevel].usAlwaysUpGradeAdminsToTroopsProgress )

@@ -130,7 +130,7 @@ BOOLEAN DeployTransportGroup()
 	TRANSPORT_GROUP_DEBUG(L"DeployTransportGroup sending group to sectorId: %d (%d/%d)", ubSectorID, SECTORX(ubSectorID), SECTORY(ubSectorID));
 
 	UINT16 admins, troops, elites, robots, jeeps, tanks;
-	const UINT8 progress = min(125, HighestPlayerProgressPercentage() + recentLossCount * 5);
+	const UINT8 progress = min(125, EnemyProgressPercentage() + recentLossCount * 5);
 	PopulateTransportGroup(admins, troops, elites, jeeps, tanks, robots, progress, difficulty, mineSectorIds.size() == 1);
 
 	// varying transport group quality/compositions
@@ -155,7 +155,7 @@ BOOLEAN ForceDeployTransportGroup(UINT8 sectorId)
 {
 	UINT16 admins, troops, elites, robots, jeeps, tanks;
 	const INT8 recentLossCount = min(5, GetAllStrategicEventsOfType(EVENT_TRANSPORT_GROUP_DEFEATED).size());
-	const UINT8 progress = min(125, HighestPlayerProgressPercentage() + recentLossCount * 5);
+	const UINT8 progress = min(125, EnemyProgressPercentage() + recentLossCount * 5);
 	const UINT8 difficulty = gGameOptions.ubDifficultyLevel;
 	PopulateTransportGroup(admins, troops, elites, jeeps, tanks, robots, progress, difficulty, FALSE);
 

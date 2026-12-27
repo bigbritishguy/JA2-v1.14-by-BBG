@@ -81,6 +81,13 @@ void HandleUnhiredMercDeaths( INT32 iProfileID );
 UINT8 CurrentPlayerProgressPercentage(void);
 UINT8 HighestPlayerProgressPercentage(void);
 
+// v1.14: The queen's side only gets as much of the player's progress as the towns he has captured allow, see ENEMY_PROGRESS_CEILING in
+// Ja2_Options.INI. Use these for everything the enemy fields or orders, and the two functions above for everything that is the player's.
+UINT8 EnemyProgressCeiling(void);				// 0-100, 100 if there is no limit
+UINT8 EnemyProgressPercentage(void);			// the highest progress so far, within the limit
+UINT8 EnemyCurrentProgressPercentage(void);		// the current progress, within the limit
+UINT8 ProgressForSoldierClass( UINT8 ubSoldierClass );	// militia are on the player's side and not limited
+
 void HourlyProgressUpdate(void);
 
 void HandleAnyStatChangesAfterAttack( void );
