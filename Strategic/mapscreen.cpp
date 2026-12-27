@@ -10037,7 +10037,7 @@ BOOLEAN MAPInternalInitItemDescriptionBox( OBJECTTYPE *pObject, UINT8 ubStatusIn
 }
 
 //CHRISL: functons for LBENODE system
-extern BOOLEAN ChangeZipperStatus(SOLDIERTYPE *pSoldier, BOOLEAN newStatus);
+// v1.14 (2026-12-27): backpack zipper removed, backpacks work like any other pocket in combat
 
 // this is Map Screen's version of SMInvClickCallback()
 void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
@@ -10077,10 +10077,6 @@ void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 
 	uiHandPos = MSYS_GetRegionUserData( pRegion, 0 );
 
-	// CHRISL: Are we in combat, wearing a backpack with the zipper closed?  Don't allow access to backpack items
-	if((UsingNewInventorySystem() == true))
-		if(icLBE[uiHandPos] == BPACKPOCKPOS && (!(pSoldier->flags.ZipperFlag) || (pSoldier->flags.ZipperFlag && gAnimControl[pSoldier->usAnimState].ubEndHeight == ANIM_STAND)) && (gTacticalStatus.uiFlags & INCOMBAT) && (iReason & MSYS_CALLBACK_REASON_LBUTTON_UP ))
-			iReason = MSYS_CALLBACK_REASON_NONE;
 	if (iReason & MSYS_CALLBACK_REASON_LBUTTON_UP)
 	{
 		// If we do not have an item in hand, start moving it
@@ -10127,10 +10123,6 @@ void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 				dropkey, reactivate the button*/
 				if(uiHandPos == BPACKPOCKPOS)
 				{
-					// Deal with the zipper before we do anything
-					if(pSoldier->flags.ZipperFlag)
-						if(!ChangeZipperStatus(pSoldier, FALSE))
-							return;
 					// Do we still have a linked backpack?  If so, reset droppackflag
 					for(unsigned int wi = 0; wi < guiNumWorldItems; wi++)
 					{
@@ -10307,10 +10299,6 @@ void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 					//If we put a new pack in the backpack pocket, turn off the droppack button
 					if(uiHandPos == BPACKPOCKPOS)
 					{
-						// First, deal with the zipper
-						if(pSoldier->flags.ZipperFlag)
-							if(!ChangeZipperStatus(pSoldier, FALSE))
-								return;
 						if(pSoldier->flags.DropPackFlag)
 							pSoldier->flags.DropPackFlag = FALSE;
 					}

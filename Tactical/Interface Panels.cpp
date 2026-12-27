@@ -190,8 +190,6 @@ int SM_MAPSCREEN_Y;
 // CHRISL: backpack buttons
 int SM_DROPPACK_X;
 int SM_DROPPACK_Y;
-int SM_ZIPPER_X;
-int SM_ZIPPER_Y;
 extern int INV_BDROP_X;
 extern int INV_BDROP_Y;
 
@@ -377,8 +375,6 @@ INT32		giSMStealthButton	= -1;
 // CHRISL: Backpack buttons
 INT32		giSMDropPackImages			= -1;
 INT32		giSMDropPackButton			= -1;
-INT32		giSMZipperImages			= -1;
-INT32		giSMZipperButton			= -1;
 
 BOOLEAN		gfSwitchPanel		= FALSE;
 UINT8		gbNewPanel			= SM_PANEL;
@@ -494,11 +490,6 @@ INT8		gbDropPackButPos[2][2] =
 	2,	3,
 	3,	2
 };
-INT8		gbZipperButPos[2][2] =
-{
-	0,	1,
-	1,	0
-};
 
 //Legion by Jazz
 //void BtnOknoCallback(GUI_BUTTON *btn,INT32 reason); 
@@ -530,8 +521,6 @@ void BtnMapScreenCallback(GUI_BUTTON *btn,INT32 reason);
 
 // CHRISL: New callback functions for backpack buttons
 void BtnDropPackCallback(GUI_BUTTON *btn,INT32 reason);
-void BtnZipperCallback(GUI_BUTTON *btn,INT32 reason);
-BOOLEAN ChangeZipperStatus(SOLDIERTYPE *pSoldier, BOOLEAN newStatus);
 
 void BtnPrevMercCallback(GUI_BUTTON *btn,INT32 reason);
 void BtnNextMercCallback(GUI_BUTTON *btn,INT32 reason);
@@ -1168,10 +1157,6 @@ void RenderBackpackButtons(int bpAction)
 	{
 		case ACTIVATE_BUTTON:
 			// Activate buttons
-			if(giSMZipperButton != -1)
-				RemoveButton( giSMZipperButton );
-			if(giSMZipperImages != -1)
-				UnloadButtonImage( giSMZipperImages );
 			if(giSMDropPackButton != -1)
 				RemoveButton( giSMDropPackButton );
 			if(giSMDropPackImages != -1)
@@ -1188,53 +1173,38 @@ void RenderBackpackButtons(int bpAction)
 					}
 				}
 			}
-			giSMZipperImages	= UseLoadedButtonImage( iSMPanelImages[ BACKPACK_IMAGES  ] ,-1 ,gbZipperButPos[ gpSMCurrentMerc->flags.ZipperFlag ][0],-1,gbZipperButPos[ gpSMCurrentMerc->flags.ZipperFlag ][1],-1 );
 			giSMDropPackImages	= UseLoadedButtonImage( iSMPanelImages[ BACKPACK_IMAGES  ] ,-1 ,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][0],-1,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][1],-1 );
 			//giSMDropPackImages	= UseLoadedButtonImage( iSMPanelImages[ BACKPACK_IMAGES  ] ,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][0] ,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][0],-1,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][1],-1 );
 
-			giSMZipperButton	= QuickCreateButton( giSMZipperImages, SM_ZIPPER_X, SM_ZIPPER_Y,
-													BUTTON_TOGGLE, MSYS_PRIORITY_HIGH - 1,
-													DEFAULT_MOVE_CALLBACK, (GUI_CALLBACK)BtnZipperCallback );
 			giSMDropPackButton	= QuickCreateButton( giSMDropPackImages, SM_DROPPACK_X, SM_DROPPACK_Y,
 													BUTTON_TOGGLE, MSYS_PRIORITY_HIGH - 1,
 													DEFAULT_MOVE_CALLBACK, (GUI_CALLBACK)BtnDropPackCallback );
-			//SetButtonFastHelpText( giSMZipperButton, TacticalStr[  ] );
 			//SetButtonFastHelpText( giSMDropPackButton, TacticalStr[  ] );
 			break;
 		case DEACTIVATE_BUTTON:
 			// Deactivate buttons
-			if(giSMZipperButton != -1)
-				RemoveButton( giSMZipperButton );
 			if(giSMDropPackButton != -1)
 				RemoveButton( giSMDropPackButton );
 			RenderBackpackButtons(UNLOAD_BUTTON);
 			giSMDropPackImages	= -1;
 			giSMDropPackButton	= -1;
-			giSMZipperImages	= -1;
-			giSMZipperButton	= -1;
 			break;
 		case ENABLE_BUTTON:
 			// Enable buttons
-			if(giSMDropPackButton == -1 || giSMZipperButton == -1)
+			if(giSMDropPackButton == -1)
 			{
 				RenderBackpackButtons(DEACTIVATE_BUTTON);
 				RenderBackpackButtons(ACTIVATE_BUTTON);
 			}
 			if(giSMDropPackButton != -1)
 				EnableButton( giSMDropPackButton );
-			if(giSMZipperButton != -1)
-				EnableButton( giSMZipperButton );
 			break;
 		case DISABLE_BUTTON:
 			// Disable buttons
 			if(giSMDropPackButton != -1)
 				DisableButton( giSMDropPackButton );
-			if(giSMZipperButton != -1)
-				DisableButton( giSMZipperButton );
 			break;
 		case UNLOAD_BUTTON:
-			if(giSMZipperImages != -1)
-				UnloadButtonImage( giSMZipperImages );
 			if(giSMDropPackImages != -1)
 				UnloadButtonImage( giSMDropPackImages );
 			break;
@@ -1891,8 +1861,6 @@ BOOLEAN InitializeSMPanelCoordsNew()
 	// CHRISL: Backpack buttons
 	SM_DROPPACK_X			= ( 612 + INTERFACE_START_X );
 	SM_DROPPACK_Y			= ( 39 + INV_INTERFACE_START_Y );
-	SM_ZIPPER_X				= ( 590 + INTERFACE_START_X );
-	SM_ZIPPER_Y				= ( 39 + INV_INTERFACE_START_Y );
 	SM_MAPSCREEN_X			= xResOffset + (xResSize - 146);	// 152
 	SM_DONE_X				= xResOffset + (xResSize - 146);	// 152
 
@@ -2140,8 +2108,8 @@ BOOLEAN CreateSMPanelButtons( )
 	//CHAR8 ubString3[48]; //legion
 
 	// CHRISL: Reset backpack buttons as well
-	giSMStealthImages = giSMZipperImages = giSMDropPackImages = -1;
-	giSMStealthButton = giSMZipperButton = giSMDropPackButton = -1;
+	giSMStealthImages = giSMDropPackImages = -1;
+	giSMStealthButton = giSMDropPackButton = -1;
 	gfUIStanceDifferent = TRUE;
 	gfAllDisabled	= FALSE;
 
@@ -3625,10 +3593,7 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 	//	fLeftDown = TRUE;
 	//}
 	//else if (iReason & MSYS_CALLBACK_REASON_LBUTTON_UP && fLeftDown )
-	// CHRISL: Are we in combat, wearing a backpack with the zipper closed?  Don't allow access to backpack items
-	if((UsingNewInventorySystem() == true))
-		if(icLBE[uiHandPos] == BPACKPOCKPOS && (!(gpSMCurrentMerc->flags.ZipperFlag) || (gpSMCurrentMerc->flags.ZipperFlag && gAnimControl[gpSMCurrentMerc->usAnimState].ubEndHeight == ANIM_STAND)) && (gTacticalStatus.uiFlags & INCOMBAT) && (iReason & MSYS_CALLBACK_REASON_LBUTTON_DWN ))
-			iReason = MSYS_CALLBACK_REASON_NONE;
+	// v1.14 (2026-12-27): backpack zipper removed, backpacks work like any other pocket in combat
 	if (iReason & MSYS_CALLBACK_REASON_LBUTTON_DWN )
 	{
 		fLeftDown = FALSE;
@@ -3664,10 +3629,6 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 				dropkey, reactivate the button*/
 				if(uiHandPos == BPACKPOCKPOS)
 				{
-					// Deal with the zipper before we do anything
-					if(gpSMCurrentMerc->flags.ZipperFlag)
-						if(!ChangeZipperStatus(gpSMCurrentMerc, FALSE))
-							return;
 					// Do we still have a linked backpack?  If so, reset droppackflag
 					for(unsigned int wi = 0; wi < guiNumWorldItems; wi++)
 					{
@@ -3884,10 +3845,6 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 					//If we put a new pack in the backpack pocket, turn off the droppack button
 					if(uiHandPos == BPACKPOCKPOS && CanItemFitInPosition(gpSMCurrentMerc, gpItemPointer, uiHandPos, FALSE))
 					{
-						// First, deal with the zipper
-						if(gpSMCurrentMerc->flags.ZipperFlag)
-							if(!ChangeZipperStatus(gpSMCurrentMerc, FALSE))
-								return;
 						if(gpSMCurrentMerc->flags.DropPackFlag)
 							gpSMCurrentMerc->flags.DropPackFlag = FALSE;
 						RenderBackpackButtons(ACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
@@ -4067,55 +4024,6 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 	}
 
 }
-// CHRISL: Function to adjust zipper backpack button status
-BOOLEAN  ChangeZipperStatus(SOLDIERTYPE *pSoldier, BOOLEAN newStatus)
-{
-	INT16	sAPCost;
-	INT32	iBPCost = APBPConstants[BP_WORK_ZIPPER];
-	INT8	bNewStance;
-
-	//Set AP cost based on what we're doing
-	sAPCost = (newStatus) ? APBPConstants[AP_CLOSE_ZIPPER] : APBPConstants[AP_OPEN_ZIPPER];
-		// SANDRO - ambidextrous bonus to handle things faster
-	if ( gGameOptions.fNewTraitSystem && HAS_SKILL_TRAIT( pSoldier, AMBIDEXTROUS_NT ) )
-		sAPCost = (INT16)(sAPCost * (100 - gSkillTraitValues.ubAMWorkBackpackAPsReduction) / 100.0f + 0.5f);
-
-	//Are we currently in combat?
-	if(gTacticalStatus.uiFlags & INCOMBAT)
-	{
-		// If we have fewer base points then the default cost to unzip a pack, use all remaining points instead
-		if(pSoldier->bInitialActionPoints < sAPCost)
-			sAPCost = pSoldier->bInitialActionPoints;
-		if(EnoughPoints(pSoldier, sAPCost, iBPCost, TRUE))
-			DeductPoints(pSoldier, sAPCost, iBPCost);
-		else
-			return FALSE;
-	}
-
-	//Opening a pack?
-	if(newStatus)
-	{
-		// Are we standing?
-		bNewStance = gAnimControl[ pSoldier->usAnimState ].ubEndHeight;
-		if(bNewStance == ANIM_STAND)
-		{
-			bNewStance = ANIM_CROUCH;
-			UIHandleSoldierStanceChange( pSoldier->ubID, bNewStance );
-		}
-		pSoldier->flags.ZipperFlag = newStatus;
-		gfUIStanceDifferent = TRUE;
-	}
-	// Closing a pack?
-	else
-	{
-		pSoldier->flags.ZipperFlag = newStatus;
-		gfUIStanceDifferent = TRUE;
-	}
-	fCharacterInfoPanelDirty = TRUE;
-	fInterfacePanelDirty = DIRTYLEVEL2;
-
-	return TRUE;
-}
 
 // CHRISL: Function to adjust droppack packpack button status
 BOOLEAN ChangeDropPackStatus(SOLDIERTYPE *pSoldier, BOOLEAN newStatus)
@@ -4124,14 +4032,6 @@ BOOLEAN ChangeDropPackStatus(SOLDIERTYPE *pSoldier, BOOLEAN newStatus)
 	INT32	iBPCost = APBPConstants[BP_BACK_PACK];
 	INT32	worldKey=1, iRange=0;
 
-	// Are we dropping a pack that has the zipper open?
-	if(newStatus && pSoldier->flags.ZipperFlag)
-	{
-		sAPCost = 0;
-		if(!ChangeZipperStatus(pSoldier, FALSE))
-			return FALSE;
-	}
-	
 	// Are we currently in combat?
 	if((gTacticalStatus.uiFlags & INCOMBAT) || (gTacticalStatus.fEnemyInSector))
 	{
@@ -4531,39 +4431,6 @@ void BtnDropPackCallback(GUI_BUTTON *btn,INT32 reason)
 	}
 }
 
-void BtnZipperCallback(GUI_BUTTON *btn,INT32 reason)
-{
-	if (!(btn->uiFlags & BUTTON_ENABLED))
-		return;
-
-	if(reason & MSYS_CALLBACK_REASON_LBUTTON_DWN )
-	{
-		btn->uiFlags |= BUTTON_CLICKED_ON;
-	}
-	else if(reason & MSYS_CALLBACK_REASON_LBUTTON_UP )
-	{
-		btn->uiFlags &= (~BUTTON_CLICKED_ON );
-		//Are we in combat, do we have a backpack on and is the pack closed? Open it
-		if((gTacticalStatus.uiFlags & INCOMBAT) && gpSMCurrentMerc->inv[BPACKPOCKPOS].exists() == true && !gpSMCurrentMerc->flags.ZipperFlag)
-		{
-			ChangeZipperStatus(gpSMCurrentMerc, TRUE);
-		}
-		//Is the pack open?
-		else if(gpSMCurrentMerc->flags.ZipperFlag)
-		{
-			ChangeZipperStatus(gpSMCurrentMerc, FALSE);
-		}
-		//Are we not in combat?
-		else if(!(gTacticalStatus.uiFlags & INCOMBAT))
-		{
-			ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_ZIPPER_COMBAT] );
-		}
-	}
-	else if(reason & MSYS_CALLBACK_REASON_LOST_MOUSE )
-	{
-		btn->uiFlags &= (~BUTTON_CLICKED_ON );
-	}
-}
 
 void BtnUpdownCallback(GUI_BUTTON *btn,INT32 reason)
 {
@@ -7654,7 +7521,6 @@ void DisableSMPpanelButtonsWhenInShopKeeperInterface( BOOLEAN fDontDrawButtons )
 		// CHRISL: Backpack buttons for new inventory system
 		if((UsingNewInventorySystem() == true))
 		{
-			ButtonList[ giSMZipperButton ]->uiFlags &= ~BUTTON_DIRTY;
 			ButtonList[ giSMDropPackButton ]->uiFlags &= ~BUTTON_DIRTY;
 		}
 
@@ -7680,7 +7546,6 @@ void DisableSMPpanelButtonsWhenInShopKeeperInterface( BOOLEAN fDontDrawButtons )
 		// CHRISL: Backpack buttons for new inventory system
 		if((UsingNewInventorySystem() == true))
 		{
-			ButtonList[ giSMZipperButton ]->uiFlags |= BUTTON_FORCE_UNDIRTY;
 			ButtonList[ giSMDropPackButton ]->uiFlags |= BUTTON_FORCE_UNDIRTY;
 		}
 	}

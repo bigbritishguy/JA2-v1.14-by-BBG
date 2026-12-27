@@ -2255,22 +2255,7 @@ UINT32 UIHandleCMoveMerc( UI_EVENT *pUIEvent )
 					}
 				}
 
-				// CHRISL: This block should only run if we're running in the new inventory system
-				if((UsingNewInventorySystem() == true))
-				{
-					// CHRISL: If we're in combat and zipper is active, don't allow movement
-					if((gTacticalStatus.uiFlags & INCOMBAT) && pSoldier->flags.ZipperFlag)
-					{
-						ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_ZIPPER_NO_MOVE] );
-						return( GAME_SCREEN );
-					}
-					// CHRISL: If we're not in combat but the zipper is active and we're moving, deactivate the zipper
-					if(!(gTacticalStatus.uiFlags & INCOMBAT) && pSoldier->flags.ZipperFlag)
-					{
-						pSoldier->flags.ZipperFlag=FALSE;
-						RenderBackpackButtons(ACTIVATE_BUTTON);
-					}
-				}
+				// v1.14 (2026-12-27): backpack zipper removed, it no longer stops movement
 				// FOR REALTIME - DO MOVEMENT BASED ON STANCE!
 				if ( ( gTacticalStatus.uiFlags & REALTIME ) || !( gTacticalStatus.uiFlags & INCOMBAT ) )
 				{
@@ -5089,42 +5074,42 @@ BOOLEAN SoldierCanAffordNewStance( SOLDIERTYPE *pSoldier, UINT8 ubDesiredStance 
 	{
 	case ANIM_STAND - ANIM_CROUCH:
 		if((UsingNewInventorySystem() == true))
-			if(pSoldier->inv[BPACKPOCKPOS].exists() == true && !pSoldier->flags.ZipperFlag)
+			if(pSoldier->inv[BPACKPOCKPOS].exists() == true)
 				bAP = bBP = 1;
 		bAP += GetAPsCrouch(pSoldier, FALSE);
 		bBP += APBPConstants[BP_CROUCH];
 		break;
 	case ANIM_CROUCH - ANIM_STAND:
 		if((UsingNewInventorySystem() == true))
-			if(pSoldier->inv[BPACKPOCKPOS].exists() == true && !pSoldier->flags.ZipperFlag)
+			if(pSoldier->inv[BPACKPOCKPOS].exists() == true)
 				bAP = bBP = 2;
 		bAP += GetAPsCrouch(pSoldier, FALSE);
 		bBP += APBPConstants[BP_CROUCH];
 		break;
 	case ANIM_STAND - ANIM_PRONE:
 		if((UsingNewInventorySystem() == true))
-			if(pSoldier->inv[BPACKPOCKPOS].exists() == true && !pSoldier->flags.ZipperFlag)
+			if(pSoldier->inv[BPACKPOCKPOS].exists() == true)
 				bAP = bBP = 2;
 		bAP += GetAPsCrouch(pSoldier, FALSE) + GetAPsProne(pSoldier, FALSE);
 		bBP += APBPConstants[BP_CROUCH] + APBPConstants[BP_PRONE];
 		break;
 	case ANIM_PRONE - ANIM_STAND:
 		if((UsingNewInventorySystem() == true))
-			if(pSoldier->inv[BPACKPOCKPOS].exists() == true && !pSoldier->flags.ZipperFlag)
+			if(pSoldier->inv[BPACKPOCKPOS].exists() == true)
 				bAP = bBP = 4;
 		bAP += GetAPsCrouch(pSoldier, FALSE) + GetAPsProne(pSoldier, FALSE);
 		bBP += APBPConstants[BP_CROUCH] + APBPConstants[BP_PRONE];
 		break;
 	case ANIM_CROUCH - ANIM_PRONE:
 		if((UsingNewInventorySystem() == true))
-			if(pSoldier->inv[BPACKPOCKPOS].exists() == true && !pSoldier->flags.ZipperFlag)
+			if(pSoldier->inv[BPACKPOCKPOS].exists() == true)
 				bAP = bBP = 1;
 		bAP += GetAPsProne(pSoldier, FALSE);
 		bBP += APBPConstants[BP_PRONE];
 		break;
 	case ANIM_PRONE - ANIM_CROUCH:
 		if((UsingNewInventorySystem() == true))
-			if(pSoldier->inv[BPACKPOCKPOS].exists() == true && !pSoldier->flags.ZipperFlag)
+			if(pSoldier->inv[BPACKPOCKPOS].exists() == true)
 				bAP = bBP = 2;
 		bAP += GetAPsProne(pSoldier, FALSE);
 		bBP += APBPConstants[BP_PRONE];

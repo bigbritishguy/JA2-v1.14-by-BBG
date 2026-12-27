@@ -2575,9 +2575,8 @@ void INVRenderINVPanelItem( SOLDIERTYPE *pSoldier, INT16 sPocket, UINT8 fDirtyLe
 				case COMBAT_PACK:
 				case BACKPACK:
 
-					if ( icLBE[sPocket] == BPACKPOCKPOS && !(pSoldier->flags.ZipperFlag) && (gTacticalStatus.uiFlags & INCOMBAT) )
-						lbePocket = 0;
-					else if( !pSoldier->inv[icLBE[sPocket]].exists() )
+					// v1.14 (2026-12-27): backpack zipper removed, backpack pockets show in combat
+					if( !pSoldier->inv[icLBE[sPocket]].exists() )
 					{
 						lbePocket =	LoadBearingEquipment[Item[icDefault[sPocket]].ubClassIndex].lbePocketIndex[icPocket[sPocket]];
 					}
@@ -14557,8 +14556,6 @@ BOOLEAN CheckPocketEmpty( SOLDIERTYPE *pSoldier, INT16 sPocket )
 						lbePocket = GetPocketFromAttachment(&pSoldier->inv[icLBE[sPocket]], icPocket[sPocket]);
 					}
 				}
-				if( icLBE[sPocket] == BPACKPOCKPOS && !(pSoldier->flags.ZipperFlag) && (gTacticalStatus.uiFlags & INCOMBAT) )
-					lbePocket = 0;
 				// pocket exists and not occupied
 				if ( lbePocket != 0 && pObject->exists() == false )
 					bResult = TRUE;
