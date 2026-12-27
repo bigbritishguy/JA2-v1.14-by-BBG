@@ -1369,7 +1369,7 @@ void InitStrategicAI()
 			}
 			else
 			{
-				gArmyComp[ i ].bDesiredPopulation = (INT8)min( 32, (gArmyComp[ i ].bDesiredPopulation * giForcePercentage / 100) );
+				gArmyComp[ i ].bDesiredPopulation = (INT8)min( iMaxEnemyGroupSize, (gArmyComp[ i ].bDesiredPopulation * giForcePercentage / 100) );
 				gArmyComp[ i ].bStartPopulation = gArmyComp[ i ].bDesiredPopulation;
 			}
 		}
