@@ -68,6 +68,11 @@ enum SAIMOVECODE
 };
 void MoveSAIGroupToSector( GROUP **pGroup, UINT8 ubSectorID, UINT32 uiMoveCode, UINT8 ubIntention );
 
+// v1.14: take a group out of play and return its men to the queen's reserves. *pGroup is NULL afterwards.
+void ReturnGroupToReserves( GROUP **pGroup );
+// v1.14: move on, or send home, every enemy group that stands around without orders
+void ReviewWaitingEnemyGroups();
+
 void RepollSAIGroup( GROUP *pGroup );
 
 //When an enemy AI group is eliminated by the player, apply a grace period in which the 

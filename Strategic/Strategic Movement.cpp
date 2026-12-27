@@ -1183,6 +1183,10 @@ BOOLEAN CheckConditionsForBattle( GROUP *pGroup )
 	BOOLEAN fCombatAbleMerc = FALSE;
 	BOOLEAN fBloodCatAmbush = FALSE;
 
+	// v1.14: whatever happened before, no battle starts with more enemies than the limit allows
+	if ( !pGroup->ubSectorZ )
+		EnforceEnemySectorLimit( pGroup->ubSectorX, pGroup->ubSectorY, pGroup );
+
 	if( gfWorldLoaded )
 	{
 		//look for people arriving in the currently loaded sector. This handles reinforcements.
@@ -2779,6 +2783,182 @@ void DelayEnemyGroupsIfPathsCross( GROUP *pPlayerGroup )
 }
 
 
+// v1.14: enemy sector limit ----------------------------------------------------------------------------------
+
+UINT16 NumEnemiesCommittedToSector( UINT8 ubSectorX, UINT8 ubSectorY, const GROUP *pIgnore )
+{
+	const SECTORINFO *pSector = &SectorInfo[ SECTOR( ubSectorX, ubSectorY ) ];
+	UINT16 usTotal = pSector->ubNumAdmins + pSector->ubNumTroops + pSector->ubNumElites + pSector->ubNumRobots + pSector->ubNumTanks + pSector->ubNumJeeps;
+
+	for ( const GROUP *pGroup = gpGroupList; pGroup; pGroup = pGroup->next )
+	{
+		if ( pGroup == pIgnore || pGroup->usGroupTeam != ENEMY_TEAM || pGroup->fVehicle || pGroup->ubSectorZ )
+			continue;
+
+		// a group on the march still counts for the sector it is leaving, because it can be caught there
+		if ( (pGroup->ubSectorX == ubSectorX && pGroup->ubSectorY == ubSectorY) ||
+			 (pGroup->fBetweenSectors && pGroup->ubNextX == ubSectorX && pGroup->ubNextY == ubSectorY) )
+		{
+			usTotal += pGroup->ubGroupSize;
+		}
+	}
+
+	return usTotal;
+}
+
+UINT16 EnemyRoomInSector( UINT8 ubSectorX, UINT8 ubSectorY, const GROUP *pIgnore )
+{
+	const INT32 iRoom = gGameExternalOptions.iMaxEnemyGroupSize - (INT32)NumEnemiesCommittedToSector( ubSectorX, ubSectorY, pIgnore );
+	return (UINT16)max( 0, iRoom );
+}
+
+#ifndef JA2UB
+static BOOLEAN PlayerForcesInSector( UINT8 ubSectorX, UINT8 ubSectorY )
+{
+	return PlayerMercsInSector( ubSectorX, ubSectorY, 0 ) || NumNonPlayerTeamMembersInSector( ubSectorX, ubSectorY, MILITIA_TEAM );
+}
+
+static BOOLEAN EnemyGroupMayEnterSector( GROUP *pGroup, UINT8 ubSectorX, UINT8 ubSectorY )
+{
+	if ( pGroup->ubGroupSize <= EnemyRoomInSector( ubSectorX, ubSectorY, pGroup ) )
+		return TRUE;
+
+	// Coming home to the palace: the group is dissolved into the reserves the moment it arrives, so it never adds to the sector.
+	if ( ubSectorX == gModSettings.ubSAISpawnSectorX && ubSectorY == gModSettings.ubSAISpawnSectorY && pGroup->ubMoveType == ONE_WAY )
+	{
+		const WAYPOINT *pFinal = GetFinalWaypoint( pGroup );
+		return pFinal && pFinal->x == ubSectorX && pFinal->y == ubSectorY && !PlayerForcesInSector( ubSectorX, ubSectorY );
+	}
+
+	return FALSE;
+}
+
+// The group may not enter the next sector of its route because that sector is full. Look further along the route for the first
+// sector that has room; the group marches past the full ones without ever being in them. If there is none, it has to wait.
+// On success the group's next sector and waypoint are set, and uiExtraTime holds the time for the additional legs.
+static BOOLEAN FindRoomAlongRoute( GROUP *pGroup, UINT32 &uiExtraTime )
+{
+	UINT8 ubX = pGroup->ubNextX, ubY = pGroup->ubNextY;
+	UINT8 ubWaypointID = pGroup->ubNextWaypointID, ubMoveType = pGroup->ubMoveType;
+	uiExtraTime = 0;
+
+	// no route is longer than this without repeating itself
+	for ( INT32 iStep = 0; iStep < 64; ++iStep )
+	{
+		if ( EnemyGroupMayEnterSector( pGroup, ubX, ubY ) )
+		{
+			// a patrol can turn round and end up where it already is, that is no move at all
+			if ( ubX == pGroup->ubSectorX && ubY == pGroup->ubSectorY )
+				return FALSE;
+
+			pGroup->ubNextX = ubX;
+			pGroup->ubNextY = ubY;
+			pGroup->ubNextWaypointID = ubWaypointID;
+			pGroup->ubMoveType = ubMoveType;
+			return TRUE;
+		}
+
+		// never slip past the player
+		if ( PlayerForcesInSector( ubX, ubY ) )
+			return FALSE;
+
+		const WAYPOINT *wp = GetWaypointAtIndex( pGroup->pWaypoints, ubWaypointID );
+		if ( !wp )
+			return FALSE;
+
+		if ( wp->x == ubX && wp->y == ubY )
+		{
+			// at a waypoint, choose the next one with the same rules as CalculateNextMoveIntention()
+			switch ( ubMoveType )
+			{
+				case ONE_WAY:
+					if ( !wp->next )
+						return FALSE;
+					++ubWaypointID;
+					break;
+				case CIRCULAR:
+					ubWaypointID = wp->next ? ubWaypointID + 1 : 0;
+					break;
+				case ENDTOEND_FORWARDS:
+					if ( wp->next )
+						++ubWaypointID;
+					else if ( ubWaypointID )
+					{
+						--ubWaypointID;
+						ubMoveType = ENDTOEND_BACKWARDS;
+					}
+					else
+						return FALSE;
+					break;
+				case ENDTOEND_BACKWARDS:
+					if ( ubWaypointID )
+						--ubWaypointID;
+					else
+					{
+						++ubWaypointID;
+						ubMoveType = ENDTOEND_FORWARDS;
+					}
+					break;
+				default:
+					return FALSE;
+			}
+			wp = GetWaypointAtIndex( pGroup->pWaypoints, ubWaypointID );
+			if ( !wp )
+				return FALSE;
+		}
+
+		UINT8 ubDirection;
+		INT8 bStepX = 0, bStepY = 0;
+		if ( wp->x > ubX )		{ ubDirection = EAST_STRATEGIC_MOVE;	bStepX = 1; }
+		else if ( wp->y > ubY )	{ ubDirection = SOUTH_STRATEGIC_MOVE;	bStepY = 1; }
+		else if ( wp->x < ubX )	{ ubDirection = WEST_STRATEGIC_MOVE;	bStepX = -1; }
+		else if ( wp->y < ubY )	{ ubDirection = NORTH_STRATEGIC_MOVE;	bStepY = -1; }
+		else
+			return FALSE;
+
+		const INT32 iTime = GetSectorMvtTimeForGroup( (UINT8)SECTOR( ubX, ubY ), ubDirection, pGroup );
+		if ( iTime < 0 || iTime >= 1000000 )
+			return FALSE;	// impassable
+
+		uiExtraTime += iTime;
+		ubX = (UINT8)(ubX + bStepX);
+		ubY = (UINT8)(ubY + bStepY);
+	}
+
+	return FALSE;
+}
+#endif
+
+void EnforceEnemySectorLimit( UINT8 ubSectorX, UINT8 ubSectorY, const GROUP *pKeep )
+{
+#ifndef JA2UB
+	// only those who are here now, a group on its way to this sector is no part of the battle yet
+	while ( NumNonPlayerTeamMembersInSector( ubSectorX, ubSectorY, ENEMY_TEAM ) > gGameExternalOptions.iMaxEnemyGroupSize )
+	{
+		GROUP *pSurplus = NULL;
+		for ( GROUP *pGroup = gpGroupList; pGroup; pGroup = pGroup->next )
+		{
+			if ( pGroup == pKeep || pGroup == gpBattleGroup || pGroup->usGroupTeam != ENEMY_TEAM || pGroup->fVehicle || pGroup->ubSectorZ ||
+				 pGroup->ubSectorX != ubSectorX || pGroup->ubSectorY != ubSectorY )
+				continue;
+
+			const ENEMYGROUP *pEnemy = pGroup->pEnemyGroup;
+			if ( pEnemy->ubAdminsInBattle || pEnemy->ubTroopsInBattle || pEnemy->ubElitesInBattle || pEnemy->ubRobotsInBattle || pEnemy->ubTanksInBattle || pEnemy->ubJeepsInBattle )
+				continue;
+
+			// those who are leaving anyway go first
+			if ( !pSurplus || (pGroup->fBetweenSectors && !pSurplus->fBetweenSectors) )
+				pSurplus = pGroup;
+		}
+
+		if ( !pSurplus )
+			break;	// the garrison alone is over the limit, or everybody else is already fighting
+
+		ReturnGroupToReserves( &pSurplus );
+	}
+#endif
+}
+
 void InitiateGroupMovementToNextSector( GROUP *pGroup )
 {
 	INT32 dx, dy;
@@ -2876,6 +3056,22 @@ void InitiateGroupMovementToNextSector( GROUP *pGroup )
 	pGroup->ubNextX = (UINT8)(dx + pGroup->ubSectorX);
 	pGroup->ubNextY = (UINT8)(dy + pGroup->ubSectorY);
 
+	UINT32 uiExtraTime = 0;
+#ifndef JA2UB
+	// v1.14: enemies never enter a sector that is full
+	if ( pGroup->usGroupTeam == ENEMY_TEAM && !pGroup->ubSectorZ && !pGroup->fBetweenSectors )
+	{
+		if ( !EnemyGroupMayEnterSector( pGroup, pGroup->ubNextX, pGroup->ubNextY ) && !FindRoomAlongRoute( pGroup, uiExtraTime ) )
+		{
+			// Stay here and keep the route. ReviewWaitingEnemyGroups() tries again, and sends the group home if this goes on for too long.
+			pGroup->ubNextX = 0;
+			pGroup->ubNextY = 0;
+			return;
+		}
+		pGroup->ubHoldCount = 0;
+	}
+#endif
+
 	//Calc time to get to next waypoint...
 	if ( !pGroup->ubSectorZ )
 	{
@@ -2924,6 +3120,9 @@ void InitiateGroupMovementToNextSector( GROUP *pGroup )
 
 	// add sleep, if any
 	pGroup->uiTraverseTime += uiSleepMinutes;
+
+	// v1.14: ... and the way past any full sectors
+	pGroup->uiTraverseTime += uiExtraTime;
 
 	if ( gfTacticalTraversal && gpTacticalTraversalGroup == pGroup )
 	{

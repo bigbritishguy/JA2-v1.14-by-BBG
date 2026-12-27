@@ -141,7 +141,8 @@ typedef struct GROUP
 	UINT32 uiFlags;								//various conditions that apply to the group
 	UINT8 ubCreatedSectorID;			//used for debugging strategic AI for keeping track of the sector ID a group was created in.
 	UINT8 ubSectorIDOfLastReassignment;	//used for debuggin strategic AI.	Records location of any reassignments.
-	INT8 bPadding[29];						//***********************************************//
+	UINT8 ubHoldCount;						// v1.14: how many times the queen has found this group waiting without being able to go on
+	INT8 bPadding[28];						//***********************************************//
 
 	union
 	{
@@ -235,6 +236,14 @@ INT32 CalculateTravelTimeOfGroup( GROUP *pGroup );
 INT32 CalculateTravelTimeOfGroupId( UINT8 ubId );
 
 INT32 GetSectorMvtTimeForGroup( UINT8 ubSector, UINT8 ubDirection, GROUP *pGroup );
+
+// v1.14: one limit for all enemies in a surface sector, garrison and every moving group together (MAX_STRATEGIC_ENEMY_GROUP_SIZE).
+// Everybody who is in the sector or already on the way to it. pIgnore (may be NULL) is left out of the count.
+UINT16 NumEnemiesCommittedToSector( UINT8 ubSectorX, UINT8 ubSectorY, const GROUP *pIgnore );
+// How many more enemies the sector may still take
+UINT16 EnemyRoomInSector( UINT8 ubSectorX, UINT8 ubSectorY, const GROUP *pIgnore );
+// Last line of defence, called before a battle: sends surplus groups away until the sector is within the limit. pKeep is never removed.
+void EnforceEnemySectorLimit( UINT8 ubSectorX, UINT8 ubSectorY, const GROUP *pKeep );
 
 UINT8 PlayerMercsInSector( UINT8 ubSectorX, UINT8 ubSectorY, UINT8 ubSectorZ );
 UINT8 PlayerGroupsInSector( UINT8 ubSectorX, UINT8 ubSectorY, UINT8 ubSectorZ );

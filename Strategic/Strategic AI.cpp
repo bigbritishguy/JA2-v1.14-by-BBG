@@ -828,7 +828,8 @@ DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Strategic2");
 	}
 	if( !pGroup->ubNextX || !pGroup->ubNextY )
 	{
-		if ( pGroup->usGroupTeam == ENEMY_TEAM && pGroup->pEnemyGroup->ubIntention != STAGING
+		// v1.14: a group that still has a way to go is only waiting for room, see ReviewWaitingEnemyGroups()
+		if ( pGroup->usGroupTeam == ENEMY_TEAM && (!pGroup->pWaypoints || GroupAtFinalDestination( pGroup )) && pGroup->pEnemyGroup->ubIntention != STAGING
 												&& pGroup->pEnemyGroup->ubIntention != REINFORCEMENTS )
 		{
 			#ifdef JA2BETAVERSION
@@ -2304,7 +2305,7 @@ DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Strategic5");
 
 							//Madd: unlimited reinforcements?, if so never increase/decrease it
 							if ( !gfUnlimitedTroops )
-								giReinforcementPool += iMaxEnemyGroupSize - pSector->ubNumElites;
+								giReinforcementPool += pSector->ubNumElites + pGroup->ubGroupSize - iMaxEnemyGroupSize;	// v1.14: the surplus, not the men who just joined the guard
 
 							pSector->ubNumElites = iMaxEnemyGroupSize;
 							#ifdef JA2BETAVERSION
@@ -2437,6 +2438,10 @@ DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Strategic5");
 							AddWaypointIDToPGroup( pGroup, gPatrolGroup[ i ].ubSectorID[ 3 ] );
 					}
 
+					// v1.14: the first sector may have been full, now the whole route is known
+					if ( pGroup->pWaypoints && !pGroup->fBetweenSectors )
+						CalculateNextMoveIntention( pGroup );
+
 					//Otherwise, the engine assumes they are being deployed.
 					//pGroup->fWaypointsCancelled = FALSE;
 
@@ -2449,6 +2454,12 @@ DebugMsg (TOPIC_JA2,DBG_LEVEL_3,"Strategic5");
 				}
 				return TRUE;
 			}
+		}
+		//Step 3 -- v1.14: nobody is waiting for them. Back at the palace they return to the reserves, instead of standing there for the rest of the game.
+		if ( pGroup->ubSectorX == gModSettings.ubSAISpawnSectorX && pGroup->ubSectorY == gModSettings.ubSAISpawnSectorY )
+		{
+			ReturnGroupToReserves( &pGroup );
+			return TRUE;
 		}
 	}
 	else if (pGroup->pEnemyGroup->ubIntention == TRANSPORT)
@@ -2705,11 +2716,20 @@ void CheckEnemyControlledSector( UINT8 ubSectorID )
 			{ //We have a staging group
 				if( GroupAtFinalDestination( pGroup ) )
 				{
+					// v1.14: a staging group may only grow as far as its sector has room
+					const UINT16 usRoom = EnemyRoomInSector( pGroup->ubSectorX, pGroup->ubSectorY, NULL );
+					if ( pGroup->pEnemyGroup->ubPendingReinforcements > usRoom )
+					{
+						//Madd: unlimited reinforcements?
+						if ( !gfUnlimitedTroops )
+							giReinforcementPool += pGroup->pEnemyGroup->ubPendingReinforcements - usRoom;
+						pGroup->pEnemyGroup->ubPendingReinforcements = usRoom;
+					}
 					if( pGroup->pEnemyGroup->ubPendingReinforcements )
 					{
 						if( pGroup->pEnemyGroup->ubPendingReinforcements > 4 )
 						{
-							UINT16 ubNum = (UINT16)(3 + Random( 3 ));
+							UINT16 ubNum = min( pGroup->pEnemyGroup->ubPendingReinforcements, (UINT16)(3 + Random( 3 )) );
 							pGroup->pEnemyGroup->ubNumTroops += ubNum;
 							pGroup->ubGroupSize += ubNum;
 							pGroup->pEnemyGroup->ubPendingReinforcements -= ubNum;
@@ -3478,6 +3498,10 @@ void EvaluateQueenSituation()
 	INT32 iApplicablePatrolIds[ MAX_PATROL_GROUPS ];
 
 	ValidateWeights( 26 );
+
+	// v1.14: first deal with the groups that are standing around
+	if ( gfQueenAIAwake )
+		ReviewWaitingEnemyGroups();
 
 	// figure out how long it shall be before we call this again
 
@@ -6452,6 +6476,99 @@ void TransferGroupToPool( GROUP **pGroup )
 }
 
 //NOTE:	Make sure you call SetEnemyGroupSector() first if the group is between sectors!!	See example in ReassignAIGroup()...
+void ReturnGroupToReserves( GROUP **pGroup )
+{
+	ClearPreviousAIGroupAssignment( *pGroup );
+	TransferGroupToPool( pGroup );
+}
+
+// v1.14: is a garrison next to this sector still waiting for its assault force to arrive?
+static BOOLEAN AssaultPendingNextToSector( UINT8 ubSectorX, UINT8 ubSectorY )
+{
+	for ( INT32 i = 0; i < giGarrisonArraySize; ++i )
+	{
+		const UINT8 ubID = gGarrisonGroup[ i ].ubSectorID;
+		if ( gGarrisonGroup[ i ].ubPendingGroupID && abs( SECTORX( ubID ) - ubSectorX ) + abs( SECTORY( ubID ) - ubSectorY ) == 1 )
+			return TRUE;
+	}
+	return FALSE;
+}
+
+// v1.14: The big attacks send four groups, but only one of them is ever tracked. The others used to wait next to the target for the
+// rest of the game. Groups can also wait because the way ahead is full. This is called each time the queen reviews her situation.
+void ReviewWaitingEnemyGroups()
+{
+	Ensure_RepairedGarrisonGroup( &gGarrisonGroup, &giGarrisonArraySize );
+
+	// groups may be deleted on the way, so remember only the ids
+	UINT8 ubIDs[ 256 ];
+	INT32 iCount = 0;
+	for ( GROUP *pGroup = gpGroupList; pGroup && iCount < 256; pGroup = pGroup->next )
+	{
+		if ( pGroup->usGroupTeam == ENEMY_TEAM && !pGroup->fVehicle && !pGroup->ubSectorZ && !pGroup->fBetweenSectors && !pGroup->fDebugGroup )
+			ubIDs[ iCount++ ] = pGroup->ubGroupID;
+	}
+
+	for ( INT32 i = 0; i < iCount; ++i )
+	{
+		GROUP *pGroup = GetGroup( ubIDs[ i ] );
+		if ( !pGroup || pGroup->usGroupTeam != ENEMY_TEAM || pGroup->fBetweenSectors )
+			continue;
+
+		// not in the middle of a battle
+		if ( gTacticalStatus.fEnemyInSector && gbWorldSectorZ == 0 && pGroup->ubSectorX == gWorldSectorX && pGroup->ubSectorY == gWorldSectorY )
+			continue;
+
+		const BOOLEAN fArrived = !pGroup->pWaypoints || GroupAtFinalDestination( pGroup );
+
+		// transports have their own timer for the way home
+		if ( fArrived && pGroup->pEnemyGroup->ubIntention == TRANSPORT )
+			continue;
+
+		// tracked groups that have arrived are handled by their garrison or patrol
+		if ( fArrived && (FindGarrisonIndexForGroupIDPending( pGroup->ubGroupID ) != -1 || FindPatrolGroupIndexForGroupIDPending( pGroup->ubGroupID ) != -1) )
+			continue;
+
+		// at the palace without orders
+		if ( pGroup->ubSectorX == gModSettings.ubSAISpawnSectorX && pGroup->ubSectorY == gModSettings.ubSAISpawnSectorY )
+		{
+			ReturnGroupToReserves( &pGroup );
+			continue;
+		}
+
+		if ( pGroup->ubHoldCount < 255 )
+			++pGroup->ubHoldCount;
+
+		// too many here already, then there is nothing to wait for
+		const BOOLEAN fCrowded = NumEnemiesCommittedToSector( pGroup->ubSectorX, pGroup->ubSectorY, NULL ) > gGameExternalOptions.iMaxEnemyGroupSize;
+
+		if ( !fArrived )
+		{
+			// the way ahead was full, try again
+			CalculateNextMoveIntention( pGroup );
+			if ( pGroup->fBetweenSectors || (pGroup->ubHoldCount < 4 && !fCrowded) )
+				continue;
+		}
+		else if ( !fCrowded && (pGroup->ubHoldCount < 2 || AssaultPendingNextToSector( pGroup->ubSectorX, pGroup->ubSectorY )) )
+		{
+			continue;	// they may still be needed for the attack
+		}
+
+		// Send them where they are needed, or home. If they cannot even get away, take them off the map.
+		const UINT8 ubID = pGroup->ubGroupID;
+		const UINT8 ubHoldCount = pGroup->ubHoldCount;
+		if ( ubHoldCount >= 8 )
+		{
+			ReturnGroupToReserves( &pGroup );
+			continue;
+		}
+		ReassignAIGroup( &pGroup );
+		pGroup = GetGroup( ubID );
+		if ( pGroup && pGroup->usGroupTeam == ENEMY_TEAM && !pGroup->fBetweenSectors )
+			pGroup->ubHoldCount = ubHoldCount;
+	}
+}
+
 void SendGroupToPool( GROUP **pGroup )
 {
 	if( (*pGroup)->ubSectorX == gModSettings.ubSAISpawnSectorX && (*pGroup)->ubSectorY == gModSettings.ubSAISpawnSectorY )
@@ -6864,6 +6981,11 @@ void MoveSAIGroupToSector( GROUP **pGroup, UINT8 ubSectorID, UINT32 uiMoveCode, 
 			MoveGroupFromSectorToSector( (*pGroup)->ubGroupID, (*pGroup)->ubSectorX, (*pGroup)->ubSectorY, ubDstSectorX, ubDstSectorY );
 			break;
 	}
+	// v1.14: Adding the first waypoint starts the movement, before the rest of the route is known. If the first sector was full, the group is
+	// still here. Now that the route is complete, it may be possible to march past.
+	if ( (*pGroup)->pWaypoints && !(*pGroup)->fBetweenSectors && !GroupAtFinalDestination( *pGroup ) )
+		CalculateNextMoveIntention( *pGroup );
+
 	//Make sure that the group is moving.	If this fails, then the pathing may have failed for some reason.
 	ValidateGroup( *pGroup );
 }

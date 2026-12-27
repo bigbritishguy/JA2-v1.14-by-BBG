@@ -12,6 +12,7 @@ UINT16 NumEnemiesInFiveSectors( INT16 sMapX, INT16 sMapY );
 //For Tactical
 UINT8 DoReinforcementAsPendingNonPlayer( INT16 sMapX, INT16 sMapY, UINT8 usTeam );
 void AddPossiblePendingMilitiaToBattle();
-GROUP* GetNonPlayerGroupInSectorForReinforcement( INT16 sMapX, INT16 sMapY, UINT8 usTeam );
+// usMaxSize: ignore groups that are larger than this
+GROUP* GetNonPlayerGroupInSectorForReinforcement( INT16 sMapX, INT16 sMapY, UINT8 usTeam, UINT16 usMaxSize );
 
 #endif

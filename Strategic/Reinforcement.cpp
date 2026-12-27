@@ -37,6 +37,9 @@ void GetNumberOfEnemiesInFiveSectors( INT16 sSectorX, INT16 sSectorY, UINT16 *pu
 	*pubNumTanks += ubNumTanks;
 	*pubNumJeeps += ubNumJeeps;
 
+	// v1.14: the neighbours can only send as many as the sector limit allows
+	INT32 iRoom = gGameExternalOptions.iMaxEnemyGroupSize - (*pubNumAdmins + *pubNumTroops + *pubNumElites + *pubNumRobots + *pubNumTanks + *pubNumJeeps);
+
 	if( !gGameExternalOptions.gfAllowReinforcements )
 		return;
 
@@ -49,8 +52,9 @@ void GetNumberOfEnemiesInFiveSectors( INT16 sSectorX, INT16 sSectorY, UINT16 *pu
 	{	//take number of the involved sector, find its X and Y coordintes and then ask for number of troops there
 		GetNumberOfStationaryEnemiesInSector( SECTORX( pusMoveDir[ubIndex][0] ), SECTORY( pusMoveDir[ubIndex][0] ), &ubNumAdmins, &ubNumTroops, &ubNumElites, &ubNumRobots, &ubNumTanks, &ubNumJeeps );
 
-		while ( ubNumRobots + ubNumElites + ubNumTroops + ubNumAdmins + ubNumTanks + ubNumJeeps > gubReinforcementMinEnemyStaticGroupSize )  //count how many of static group will reinforce the battle, but leave minimal group size to guard
+		while ( ubNumRobots + ubNumElites + ubNumTroops + ubNumAdmins + ubNumTanks + ubNumJeeps > gubReinforcementMinEnemyStaticGroupSize && iRoom > 0 )  //count how many of static group will reinforce the battle, but leave minimal group size to guard
 		{
+			--iRoom;
 			if ( ubNumRobots )
 			{
 				*pubNumRobots += 1;
@@ -85,12 +89,19 @@ void GetNumberOfEnemiesInFiveSectors( INT16 sSectorX, INT16 sSectorY, UINT16 *pu
 
 		GetNumberOfMobileEnemiesInSectorWithoutRoadBlock( SECTORX( pusMoveDir[ubIndex][0] ), SECTORY( pusMoveDir[ubIndex][0] ), ENEMY_TEAM, &ubNumAdmins, &ubNumTroops, &ubNumElites, &ubNumRobots, &ubNumTanks, &ubNumJeeps );
 
-		*pubNumAdmins += ubNumAdmins;
-		*pubNumTroops += ubNumTroops;
-		*pubNumElites += ubNumElites;
-		*pubNumRobots += ubNumRobots;
-		*pubNumTanks += ubNumTanks;
-		*pubNumJeeps += ubNumJeeps;
+		// v1.14: stay within the sector limit
+		const auto AddUpToRoom = [&iRoom]( UINT16 *pubTotal, UINT16 usNum )
+		{
+			const UINT16 usAdd = (UINT16)min( (INT32)usNum, max( 0, iRoom ) );
+			*pubTotal += usAdd;
+			iRoom -= usAdd;
+		};
+		AddUpToRoom( pubNumElites, ubNumElites );
+		AddUpToRoom( pubNumTroops, ubNumTroops );
+		AddUpToRoom( pubNumAdmins, ubNumAdmins );
+		AddUpToRoom( pubNumRobots, ubNumRobots );
+		AddUpToRoom( pubNumTanks, ubNumTanks );
+		AddUpToRoom( pubNumJeeps, ubNumJeeps );
 	}
 }
 
@@ -237,13 +248,13 @@ BOOLEAN ARMoveBestMilitiaManFromAdjacentSector(INT16 sMapX, INT16 sMapY)
 	return TRUE;
 }
 
-GROUP* GetNonPlayerGroupInSectorForReinforcement( INT16 sMapX, INT16 sMapY, UINT8 usTeam )
+GROUP* GetNonPlayerGroupInSectorForReinforcement( INT16 sMapX, INT16 sMapY, UINT8 usTeam, UINT16 usMaxSize )
 {
 	GROUP *curr;
 	curr = gpGroupList;
 	while( curr )
 	{
-		if ( curr->ubSectorX == sMapX && curr->ubSectorY == sMapY && curr->usGroupTeam == usTeam && curr->ubGroupID && (curr->usGroupTeam != ENEMY_TEAM || curr->pEnemyGroup->ubIntention != TRANSPORT) )
+		if ( curr->ubSectorX == sMapX && curr->ubSectorY == sMapY && curr->usGroupTeam == usTeam && curr->ubGroupID && curr->ubGroupSize <= usMaxSize && (curr->usGroupTeam != ENEMY_TEAM || curr->pEnemyGroup->ubIntention != TRANSPORT) )
 			return curr;
 		curr = curr->next;
 	}
@@ -271,7 +282,9 @@ UINT8 DoReinforcementAsPendingNonPlayer( INT16 sMapX, INT16 sMapY, UINT8 usTeam 
 
 	for( ubIndex = 0; ubIndex < ubDirNumber; ++ubIndex )
 	{
-		while ( (pGroup = GetNonPlayerGroupInSectorForReinforcement( SECTORX( pusMoveDir[ubIndex][0] ), SECTORY( pusMoveDir[ubIndex][0] ), usTeam )) != NULL )
+		// v1.14: enemy groups only join in if the whole group fits into the sector limit. The others can follow once there is room.
+		while ( (pGroup = GetNonPlayerGroupInSectorForReinforcement( SECTORX( pusMoveDir[ubIndex][0] ), SECTORY( pusMoveDir[ubIndex][0] ), usTeam,
+			usTeam == ENEMY_TEAM ? EnemyRoomInSector( (UINT8)sMapX, (UINT8)sMapY, NULL ) : 0xFFFF )) != NULL )
 		{
 			pGroup->ubPrevX = pGroup->ubSectorX;
 			pGroup->ubPrevY = pGroup->ubSectorY;
@@ -291,6 +304,10 @@ UINT8 DoReinforcementAsPendingNonPlayer( INT16 sMapX, INT16 sMapY, UINT8 usTeam 
 			}
 		}
 	}
+
+	// v1.14: no single soldiers from the neighbouring garrisons either if the sector is full
+	if ( usTeam == ENEMY_TEAM && !EnemyRoomInSector( (UINT8)sMapX, (UINT8)sMapY, NULL ) )
+		return 255;
 
 	while( ubDirNumber > 0 )
 	{

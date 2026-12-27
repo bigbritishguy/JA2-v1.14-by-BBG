@@ -745,9 +745,14 @@ void EnemyHeliTroopDrop( UINT8 aSector )
 		if ( !(*it).troopcount )
 			continue;
 
-		SectorInfo[aSector].ubNumElites = min( 255, SectorInfo[aSector].ubNumElites + (*it).troopcount );
+		// v1.14: only as many as the sector limit allows, the rest stay on board
+		const UINT16 usDrop = min( (UINT16)(*it).troopcount, EnemyRoomInSector( SECTORX( aSector ), SECTORY( aSector ), NULL ) );
+		if ( !usDrop )
+			continue;
 
-		(*it).troopcount = 0;
+		SectorInfo[aSector].ubNumElites += usDrop;
+
+		(*it).troopcount -= usDrop;
 
 		(*it).flagmask &= ~ENEMYHELI_ORDER_DROPTROOPS;
 

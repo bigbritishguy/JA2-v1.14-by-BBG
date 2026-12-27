@@ -4047,7 +4047,9 @@ void ShowNonPlayerGroupsInMotion( INT16 sX, INT16 sY, UINT8 usTeam )
 
 					if (sDeltaX != 0 && sDeltaY != 0)
 					{
-						// Group moving diagonally? Abort.
+						// Group moving diagonally? No arrow for that.
+						// v1.14: go on with the next group, this used to loop here forever and freeze the game
+						curr = curr->next;
 						continue;
 					}
 					

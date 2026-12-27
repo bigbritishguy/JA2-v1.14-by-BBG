@@ -255,6 +255,13 @@ foreach(app IN LISTS ApplicationTargets)
   target_link_libraries(${exe} PRIVATE ${Ja2_Libraries} legacy_stdio_definitions.lib)
   target_compile_definitions(${exe} PRIVATE ${compilationFlags} ${debugFlags})
 
+  # v1.14: let the 32-bit game use up to 4 GB of memory on 64-bit Windows instead of 2 GB
+  if(MSVC)
+    target_link_options(${exe} PRIVATE /LARGEADDRESSAWARE)
+  else()
+    target_link_options(${exe} PRIVATE -Wl,--large-address-aware)
+  endif()
+
   ja2_asan_link_binkw32_stub(${exe})
 
   # language library for the application, e.g. JA2MAPEDITOR_i18n — one per app, all 8
