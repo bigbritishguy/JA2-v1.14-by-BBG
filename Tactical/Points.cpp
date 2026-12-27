@@ -2086,7 +2086,8 @@ void GetAPChargeForShootOrStabWRTGunRaises( SOLDIERTYPE *pSoldier, INT32 sGridNo
 					fAddingRaiseGunCost = GetDirectionChangeAmount(sGridNo, pSoldier, 1);
 					break;
 				case ANIM_PRONE:
-					fAddingRaiseGunCost = TRUE;
+					// v1.14 (2026-12-27): the gun stays up if we can turn without getting up
+					fAddingRaiseGunCost = TileIsOutOfBounds(sGridNo) || !pSoldier->CanTurnWhileProne( (UINT8)GetDirectionFromGridNo( sGridNo, pSoldier ) );
 					break;
 			}
 		}
@@ -3181,10 +3182,11 @@ INT16 GetAPsToLook( SOLDIERTYPE *pSoldier )
 			// APBPConstants[AP_PRONE] is the AP cost to go to or from the prone stance.	To turn while prone, your merc has to get up to
 			// crouched, turn, and then go back down.	Hence you go up (APBPConstants[AP_PRONE]), turn (APBPConstants[AP_LOOK_PRONE]) and down (APBPConstants[AP_PRONE]).
 			//dnl ch70 160913 because of backpack cost for going up is 2
+			// v1.14 (2026-12-27): not any more, we turn while prone. If there is no room for that, getting up and down is free
 			if (HAS_SKILL_TRAIT( pSoldier, MARTIAL_ARTS_NT ) && gGameOptions.fNewTraitSystem )
-				return( max( 1, (INT16)(APBPConstants[AP_LOOK_PRONE] * (100 - gSkillTraitValues.ubMAApsTurnAroundReduction * NUM_SKILL_TRAITS( pSoldier, MARTIAL_ARTS_NT )) / 100.0f + 0.5f)) + GetAPsProne(pSoldier, TRUE) + GetAPsProne(pSoldier, TRUE*2) );
+				return( max( 1, (INT16)(APBPConstants[AP_LOOK_PRONE] * (100 - gSkillTraitValues.ubMAApsTurnAroundReduction * NUM_SKILL_TRAITS( pSoldier, MARTIAL_ARTS_NT )) / 100.0f + 0.5f)) );
 			else 
-				return( APBPConstants[AP_LOOK_PRONE] + GetAPsProne(pSoldier, TRUE) + GetAPsProne(pSoldier, TRUE*2) );
+				return( APBPConstants[AP_LOOK_PRONE] );
 			break;
 
 		// no other values should be possible

@@ -1812,7 +1812,8 @@ void ExecuteOverhead( )
 						}
                     }
                     // Check for direction change
-                    if ( gAnimControl[ pSoldier->usAnimState ].uiFlags & ANIM_TURNING )
+                    // v1.14 (2026-12-27): also while turning prone
+                    if ( ( gAnimControl[ pSoldier->usAnimState ].uiFlags & ANIM_TURNING ) || ( pSoldier->usAnimState == PRONE && ( pSoldier->usSoldierFlagMask2 & SOLDIER_PRONE_TURN ) ) )
                     {
                         pSoldier->TurnSoldier( );
                     }

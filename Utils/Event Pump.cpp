@@ -651,6 +651,7 @@ EV_S_STOP_MERC				SStopMerc;
 EV_S_SENDPATHTONETWORK		SUpdateNetworkSoldier;
 
 extern	BOOLEAN				gfAmINetworked;
+extern	BOOLEAN				gfAllowProneTurn;	// v1.14 (2026-12-27)
 
 
 BOOLEAN ExecuteGameEvent( EVENT *pEvent );
@@ -1231,7 +1232,10 @@ BOOLEAN ExecuteGameEvent( EVENT *pEvent )
 
 				// Call soldier function
 				DebugMsg( TOPIC_JA2, DBG_LEVEL_3, String( "Event Pump: SetDesiredDirection: Dir( %d )", SSetDesiredDirection.usDesiredDirection)	);
+				// v1.14 (2026-12-27): no need to get up just to look somewhere else
+				gfAllowProneTurn = TRUE;
 				pSoldier->EVENT_SetSoldierDesiredDirection( (UINT8) SSetDesiredDirection.usDesiredDirection );
+				gfAllowProneTurn = FALSE;
 				break;
 
 

@@ -3867,6 +3867,7 @@ void UIHandleSoldierStanceChange( SoldierID ubSoldierID, INT8	bNewStance )
 	if ( gTacticalStatus.uiFlags & TURNBASED && ( gTacticalStatus.uiFlags & INCOMBAT ) )
 	{
 		pSoldier->flags.bTurningFromPronePosition = TURNING_FROM_PRONE_OFF;
+		pSoldier->usSoldierFlagMask2 &= ~SOLDIER_PRONE_TURN_PAID;	// v1.14 (2026-12-27)
 
 		// Check if we have enough APS
 		if ( SoldierCanAffordNewStance( pSoldier, bNewStance ) )

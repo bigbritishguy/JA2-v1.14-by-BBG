@@ -110,6 +110,7 @@ class OBJECTTYPE;
 class SOLDIERTYPE;
 
 UINT16 usForceAnimState = INVALID_ANIMATION;//dnl ch70 170913
+BOOLEAN gfAllowProneTurn = FALSE;	// v1.14 (2026-12-27): set while a soldier just wants to face or aim somewhere, he doesn't have to get up for that
 
 //turnspeed
 //UINT8 gubPlayerTurnSpeedUpFactor = 1;
@@ -3932,7 +3933,7 @@ BOOLEAN SOLDIERTYPE::EVENT_InitNewSoldierAnim( UINT16 usNewState, UINT16 usStart
 		case PRONE_DOWN:
 
 			// ATE: If we are NOT waiting for prone down...
-			if ( this->flags.bTurningFromPronePosition < TURNING_FROM_PRONE_START_UP_FROM_MOVE && !this->flags.fDontChargeAPsForStanceChange )
+			if ( this->flags.bTurningFromPronePosition < TURNING_FROM_PRONE_START_UP_FROM_MOVE && !this->flags.fDontChargeAPsForStanceChange && !(this->usSoldierFlagMask2 & SOLDIER_PRONE_TURN_PAID) )
 			{
 				if ( UsingNewInventorySystem( ) )
 				{
@@ -3955,6 +3956,8 @@ BOOLEAN SOLDIERTYPE::EVENT_InitNewSoldierAnim( UINT16 usNewState, UINT16 usStart
 				DeductPoints( this, sAPCost, sBPCost );
 			}
 			this->flags.fDontChargeAPsForStanceChange = FALSE;
+			if ( usNewState == PRONE_DOWN )
+				this->usSoldierFlagMask2 &= ~SOLDIER_PRONE_TURN_PAID;
 			break;
 
 			//Deduct points for stance change
@@ -5416,7 +5419,11 @@ BOOLEAN SOLDIERTYPE::InternalSoldierReadyWeapon( UINT8 sFacingDir, BOOLEAN fEndR
 		UINT16 usItem = this->inv[HANDPOS].usItem;
 		if (ItemIsRocketLauncher(usItem) || ItemIsMortar(usItem) )
 			usForceAnimState = this->usAnimState;
+		// v1.14 (2026-12-27): launchers aren't fired prone, so they keep getting up
+		gfAllowProneTurn = ( Item[usItem].usItemClass == IC_GUN && !ItemIsRocketLauncher(usItem) && !ItemIsGrenadeLauncher(usItem) && !ItemIsMortar(usItem)
+			&& this->bWeaponMode != WM_ATTACHED_GL && this->bWeaponMode != WM_ATTACHED_GL_BURST && this->bWeaponMode != WM_ATTACHED_GL_AUTO );
 		EVENT_InternalSetSoldierDesiredDirection( this, sFacingDir, FALSE, usAnimState );
+		gfAllowProneTurn = FALSE;
 		usForceAnimState = INVALID_ANIMATION;
 		// Check if facing dir is different from ours and change direction if so!
 		//if ( sFacingDir != this->ubDirection )
@@ -7454,6 +7461,29 @@ INT8 MultiTiledTurnDirection( SOLDIERTYPE * pSoldier, INT8 bStartDirection, INT8
 
 
 
+// v1.14 (2026-12-27): is there room to turn to this direction on the spot while staying prone?
+BOOLEAN SOLDIERTYPE::CanTurnWhileProne( UINT8 ubNewDirection )
+{
+	if ( is_networked || ubNewDirection >= NUM_WORLD_DIRECTIONS || !IS_MERC_BODY_TYPE( this ) || this->stats.bLife < OKLIFE || this->bCollapsed )
+		return( FALSE );
+
+	if ( this->usAnimState != PRONE && !( gAnimControl[this->usAnimState].ubEndHeight == ANIM_PRONE && (gAnimControl[this->usAnimState].uiFlags & ANIM_FIREREADY) ) )
+		return( FALSE );
+
+	const INT16 sIncrement = QuickestDirection( this->ubDirection, ubNewDirection );
+	INT16 sDirection = this->ubDirection;
+
+	for ( UINT8 ubStep = 0; ubStep < NUM_WORLD_DIRECTIONS && sDirection != ubNewDirection; ++ubStep )
+	{
+		sDirection = ( sDirection + sIncrement + NUM_WORLD_DIRECTIONS ) % NUM_WORLD_DIRECTIONS;
+
+		if ( !this->InternalIsValidStance( (INT8)sDirection, ANIM_PRONE ) )
+			return( FALSE );
+	}
+
+	return( sDirection == ubNewDirection );
+}
+
 void EVENT_InternalSetSoldierDesiredDirection( SOLDIERTYPE *pSoldier, UINT8	ubNewDirection, BOOLEAN fInitalMove, UINT16 usAnimState )
 {
 	INT16 sAPCost = 0;
@@ -7550,8 +7580,20 @@ void EVENT_InternalSetSoldierDesiredDirection( SOLDIERTYPE *pSoldier, UINT8	ubNe
 				// Set this beasty of a flag to allow us to go back down to prone if we choose!
 				// ATE: Alrighty, set flag to go back down only if we are not moving anywhere
 				//if ( pSoldier->pathing.sDestination == pSoldier->sGridNo )
-				if ( !fInitalMove )
+				if ( !fInitalMove && gfAllowProneTurn && pSoldier->CanTurnWhileProne( ubNewDirection ) )
 				{
+					// v1.14 (2026-12-27): stay down, TurnSoldier() does the rest
+					pSoldier->flags.bTurningFromPronePosition = TURNING_FROM_PRONE_OFF;
+					pSoldier->usSoldierFlagMask2 |= SOLDIER_PRONE_TURN;
+					pSoldier->usSoldierFlagMask2 &= ~SOLDIER_PRONE_TURN_PAID;
+				}
+				else if ( !fInitalMove )
+				{
+					// v1.14 (2026-12-27): turning costs the same if there is no room to stay down
+					pSoldier->usSoldierFlagMask2 &= ~SOLDIER_PRONE_TURN;
+					if ( gfAllowProneTurn )
+						pSoldier->usSoldierFlagMask2 |= SOLDIER_PRONE_TURN_PAID;
+
 					pSoldier->flags.bTurningFromPronePosition = TURNING_FROM_PRONE_ON;
 
 					// Set a pending animation to change stance first...
@@ -7645,6 +7687,9 @@ void SOLDIERTYPE::EVENT_SetSoldierDirection( UINT16	usNewDirection )
 
 void SOLDIERTYPE::EVENT_BeginMercTurn( BOOLEAN fFromRealTime, INT32 iRealTimeCounter )
 {
+	// v1.14 (2026-12-27)
+	this->usSoldierFlagMask2 &= ~SOLDIER_PRONE_TURN_PAID;
+
 	// NB realtimecounter is not used, always passed in as 0 now!
 
 	INT32 iBlood;
@@ -8178,6 +8223,23 @@ void SOLDIERTYPE::TurnSoldier( void )
 				//this->sLastTarget = this->sTargetGridNo;
 
 			}
+			// v1.14 (2026-12-27): we turned while prone and now face the target, raise the gun. The shot follows once it is up
+			else if ( this->usAnimState == PRONE && (this->usSoldierFlagMask2 & SOLDIER_PRONE_TURN) )
+			{
+				this->usSoldierFlagMask2 &= ~SOLDIER_PRONE_TURN;
+
+				const UINT16 usReadyAnimState = PickSoldierReadyAnimation( this, FALSE, FALSE );
+				if ( usReadyAnimState != INVALID_ANIMATION )
+				{
+					this->EVENT_InitNewSoldierAnim( usReadyAnimState, 0, FALSE );
+				}
+				else
+				{
+					this->EVENT_InitNewSoldierAnim( SelectFireAnimation( this, ANIM_PRONE ), 0, FALSE );
+					this->flags.fTurningToShoot = FALSE;
+				}
+				return;
+			}
 			// Else check if we are trying to shoot and once was prone, but am now crouched because we needed to turn...
 			else if ( this->flags.bTurningFromPronePosition )
 			{
@@ -8262,6 +8324,7 @@ void SOLDIERTYPE::TurnSoldier( void )
 		// Turn off!
 		this->flags.uiStatusFlags &= (~SOLDIER_LOOK_NEXT_TURNSOLDIER);
 		this->flags.fDontUnsetLastTargetFromTurn = FALSE;
+		this->usSoldierFlagMask2 &= ~SOLDIER_PRONE_TURN;
 
 		// Unset ui busy if from ui
 		if ( this->bTurningFromUI &&
@@ -8424,6 +8487,17 @@ void SOLDIERTYPE::TurnSoldier( void )
 				sDirection = NORTHWEST;
 			}
 		}
+	}
+
+	// v1.14 (2026-12-27): somebody got in the way while we turned prone, get up and do it the old way at no extra cost
+	if ( (this->usSoldierFlagMask2 & SOLDIER_PRONE_TURN) && gAnimControl[this->usAnimState].ubEndHeight == ANIM_PRONE
+		&& !this->InternalIsValidStance( (INT8)sDirection, ANIM_PRONE ) )
+	{
+		this->usSoldierFlagMask2 &= ~SOLDIER_PRONE_TURN;
+		this->usSoldierFlagMask2 |= SOLDIER_PRONE_TURN_PAID;
+		this->flags.bTurningFromPronePosition = TURNING_FROM_PRONE_ON;
+		SendChangeSoldierStanceEvent( this, ANIM_CROUCH );
+		return;
 	}
 
 	// CHECK FOR A VALID TURN DIRECTION

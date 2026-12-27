@@ -434,6 +434,10 @@ enum
 #define SOLDIER_BACK_ATTACK					0x00400000					// soldier was attacked from the back
 #define SOLDIER_SNEAK_ATTACK				0x00800000					// soldier was attacked by unseen enemy
 
+// v1.14 (2026-12-27): turning while prone
+#define SOLDIER_PRONE_TURN					0x01000000					// we are turning on the spot without getting up
+#define SOLDIER_PRONE_TURN_PAID				0x02000000					// no room to turn prone, so we get up and down again, which was already paid for as a prone turn
+
 #define SOLDIER_INTERROGATE_ALL				0x000001F8					// all interrogation flags
 // ----------------------------------------------------------------
 
@@ -2058,6 +2062,7 @@ public:
 	BOOLEAN		CanDragPerson(SoldierID usID, BOOLEAN fCheckStance = FALSE);
 	BOOLEAN		CanDragCorpse(UINT16 usCorpseNum, BOOLEAN fCheckStance = FALSE);
 	BOOLEAN		CanDragStructure(INT32 sGridNo, BOOLEAN fCheckStance = FALSE);
+	BOOLEAN		CanTurnWhileProne( UINT8 ubNewDirection );	// v1.14 (2026-12-27)
 	BOOLEAN		IsDragging(bool aStopIfConditionNotSatisfied = false);
 	void		SetDragOrderPerson( SoldierID usID );
 	void		SetDragOrderCorpse( UINT32 uiCorpseID );
