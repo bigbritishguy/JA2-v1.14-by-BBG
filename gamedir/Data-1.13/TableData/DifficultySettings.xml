@@ -377,13 +377,13 @@
 		<uiIndex>3</uiIndex>
 		<Name>Expert</Name>
 		<ConfirmText>You have chosen EXPERT mode. We warned you. Don't blame us if you get shipped back in a body bag. Your choice will affect things throughout the entire course of the game, so choose wisely. Are you sure you want to play in Expert mode?</ConfirmText>
-		<StartingCash>30000</StartingCash>
+		<StartingCash>250000</StartingCash>
 		<EnemyAPBonus>0</EnemyAPBonus>
 		<NumKillsPerProgressPoint>15</NumKillsPerProgressPoint>
 		<InitialGarrisonPercentages>150</InitialGarrisonPercentages>
 		<MinEnemyGroupSize>6</MinEnemyGroupSize>
 		<CounterAttackGroupSize>15</CounterAttackGroupSize>
-		<PercentElitesBonus>25</PercentElitesBonus>
+		<PercentElitesBonus>0</PercentElitesBonus>
 		<UnlimitedPoolOfTroops>0</UnlimitedPoolOfTroops>
 		<QueensInitialPoolOfTroops>400</QueensInitialPoolOfTroops>
 		<QueenPoolMaxSizePerDifficultyLevel>400</QueenPoolMaxSizePerDifficultyLevel>
@@ -420,7 +420,7 @@
 		<UpdateLastDayOfPlayerActivity>2</UpdateLastDayOfPlayerActivity>
 		<ChanceOfEnemyAmbushes>12</ChanceOfEnemyAmbushes>
 		<AllowReinforcements>1</AllowReinforcements>
-		<AllowReinforcementsOmerta>1</AllowReinforcementsOmerta>
+		<AllowReinforcementsOmerta>0</AllowReinforcementsOmerta>
 		<PopulationLevel2>1</PopulationLevel2>
 		<PopulationLevel3>1</PopulationLevel3>
 		<!-- Weapon Cache Troops -->
@@ -431,13 +431,13 @@
 		<WeaponCacheTroops5>3</WeaponCacheTroops5>
 		<!-- Strategic Other -->
 		<UpgradeAdminsToTroops>0</UpgradeAdminsToTroops>
-		<UpgradeGarrisonsAdminsToTroops>1</UpgradeGarrisonsAdminsToTroops>
+		<UpgradeGarrisonsAdminsToTroops>0</UpgradeGarrisonsAdminsToTroops>
 		<AlwaysUpGradeAdminsToTroopsProgress>20</AlwaysUpGradeAdminsToTroopsProgress>
 		<LevelModifierLowLimit>0</LevelModifierLowLimit>
 		<LevelModifierHighLimit>0</LevelModifierHighLimit>
 		<AllowUnrestrictedXPLevels>0</AllowUnrestrictedXPLevels>
 		<QueenAttackLosingControlOfSector>12</QueenAttackLosingControlOfSector>
-		<BloodcatAmbushSectors>0</BloodcatAmbushSectors>
+		<BloodcatAmbushSectors>1</BloodcatAmbushSectors>
 		<AirRaidLookForDive>1</AirRaidLookForDive>
 		<NumberOfTurnsPowerGenFanWillBeStoppedFor>1</NumberOfTurnsPowerGenFanWillBeStoppedFor>
 		<RadioSightings>1</RadioSightings>
@@ -445,8 +445,8 @@
 		<EnemyMoraleWorried>0</EnemyMoraleWorried>
 		<MaxMortarsPerTeam>1</MaxMortarsPerTeam>
 		<!-- CTHConstants Settings -->
-		<CthConstantsAimDifficulty>20.0</CthConstantsAimDifficulty>
-		<CthConstantsBaseDifficulty>20.0</CthConstantsBaseDifficulty>
+		<CthConstantsAimDifficulty>0.0</CthConstantsAimDifficulty>
+		<CthConstantsBaseDifficulty>0.0</CthConstantsBaseDifficulty>
 		<CthConstantsAimDifficultyMilitia>0.0</CthConstantsAimDifficultyMilitia>
 		<CthConstantsBaseDifficultyMilitia>0.0</CthConstantsBaseDifficultyMilitia>
 		<CthConstantsAimDifficultyPlayer>0.0</CthConstantsAimDifficultyPlayer>

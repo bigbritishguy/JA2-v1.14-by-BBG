@@ -303,18 +303,18 @@
 		<bAgility>72</bAgility>
 		<bDexterity>87</bDexterity>
 		<bWisdom>91</bWisdom>
-		<bMarksmanship>70</bMarksmanship>
-		<bExplosive>92</bExplosive>
+		<bMarksmanship>60</bMarksmanship>
+		<bExplosive>82</bExplosive>
 		<bLeadership>29</bLeadership>
 		<bMedical>20</bMedical>
-		<bMechanical>44</bMechanical>
+		<bMechanical>64</bMechanical>
 		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>3</bOldSkillTrait>
-		<bOldSkillTrait2>1</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>8</bNewSkillTrait1>
 		<bNewSkillTrait2>17</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bNewSkillTrait3>18</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>11</bBuddy1>
 		<bBuddy2>255</bBuddy2>
@@ -615,7 +615,7 @@
 		<HAIR>BROWNHEAD</HAIR>
 		<bSex>0</bSex>
 		<ubBodyType>1</ubBodyType>
-		<uiBodyTypeSubFlags>1</uiBodyTypeSubFlags>
+		<uiBodyTypeSubFlags>0</uiBodyTypeSubFlags>
 		<bAttitude>0</bAttitude>
 		<bCharacterTrait>6</bCharacterTrait>
 		<bDisability>0</bDisability>
@@ -626,7 +626,7 @@
 		<bLife>94</bLife>
 		<bStrength>95</bStrength>
 		<bAgility>69</bAgility>
-		<bDexterity>50</bDexterity>
+		<bDexterity>70</bDexterity>
 		<bWisdom>72</bWisdom>
 		<bMarksmanship>79</bMarksmanship>
 		<bExplosive>37</bExplosive>
@@ -957,13 +957,13 @@
 		<bLeadership>21</bLeadership>
 		<bMedical>22</bMedical>
 		<bMechanical>44</bMechanical>
-		<bExpLevel>3</bExpLevel>
+		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>4</bOldSkillTrait>
-		<bOldSkillTrait2>7</bOldSkillTrait2>
-		<bNewSkillTrait1>2</bNewSkillTrait1>
-		<bNewSkillTrait2>13</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
+		<bNewSkillTrait1>1</bNewSkillTrait1>
+		<bNewSkillTrait2>2</bNewSkillTrait2>
+		<bNewSkillTrait3>13</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>7</bBuddy1>
 		<bBuddy2>255</bBuddy2>
@@ -1823,9 +1823,9 @@
 		<bMechanical>15</bMechanical>
 		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>6</bOldSkillTrait>
-		<bOldSkillTrait2>10</bOldSkillTrait2>
-		<bNewSkillTrait1>18</bNewSkillTrait1>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
+		<bNewSkillTrait1>5</bNewSkillTrait1>
 		<bNewSkillTrait2>9</bNewSkillTrait2>
 		<bNewSkillTrait3>10</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
@@ -2569,9 +2569,9 @@
 		<bLifeMax>96</bLifeMax>
 		<bLife>96</bLife>
 		<bStrength>98</bStrength>
-		<bAgility>59</bAgility>
-		<bDexterity>44</bDexterity>
-		<bWisdom>64</bWisdom>
+		<bAgility>69</bAgility>
+		<bDexterity>64</bDexterity>
+		<bWisdom>66</bWisdom>
 		<bMarksmanship>72</bMarksmanship>
 		<bExplosive>17</bExplosive>
 		<bLeadership>23</bLeadership>
@@ -2579,10 +2579,10 @@
 		<bMechanical>25</bMechanical>
 		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>2</bOldSkillTrait>
-		<bOldSkillTrait2>2</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>6</bNewSkillTrait1>
-		<bNewSkillTrait2>6</bNewSkillTrait2>
+		<bNewSkillTrait2>11</bNewSkillTrait2>
 		<bNewSkillTrait3>16</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>255</bBuddy1>
@@ -4409,14 +4409,14 @@
 		<bDexterity>78</bDexterity>
 		<bWisdom>94</bWisdom>
 		<bMarksmanship>66</bMarksmanship>
-		<bExplosive>0</bExplosive>
-		<bLeadership>4</bLeadership>
+		<bExplosive>2</bExplosive>
+		<bLeadership>18</bLeadership>
 		<bMedical>80</bMedical>
 		<bMechanical>7</bMechanical>
-		<bExpLevel>1</bExpLevel>
+		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>13</bOldSkillTrait>
-		<bOldSkillTrait2>6</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>9</bNewSkillTrait1>
 		<bNewSkillTrait2>11</bNewSkillTrait2>
 		<bNewSkillTrait3>18</bNewSkillTrait3>
@@ -6435,7 +6435,7 @@
 		<SKIN>TANSKIN</SKIN>
 		<HAIR>BLACKHEAD</HAIR>
 		<bSex>0</bSex>
-		<ubBodyType>0</ubBodyType>
+		<ubBodyType>1</ubBodyType>
 		<uiBodyTypeSubFlags>0</uiBodyTypeSubFlags>
 		<bAttitude>0</bAttitude>
 		<bCharacterTrait>0</bCharacterTrait>
@@ -6446,22 +6446,22 @@
 		<bLifeMax>88</bLifeMax>
 		<bLife>88</bLife>
 		<bStrength>83</bStrength>
-		<bAgility>73</bAgility>
-		<bDexterity>76</bDexterity>
+		<bAgility>83</bAgility>
+		<bDexterity>86</bDexterity>
 		<bWisdom>80</bWisdom>
 		<bMarksmanship>85</bMarksmanship>
-		<bExplosive>31</bExplosive>
+		<bExplosive>21</bExplosive>
 		<bLeadership>98</bLeadership>
-		<bMedical>13</bMedical>
+		<bMedical>23</bMedical>
 		<bMechanical>22</bMechanical>
 		<bExpLevel>6</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>4</bOldSkillTrait>
-		<bOldSkillTrait2>13</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>7</bNewSkillTrait1>
 		<bNewSkillTrait2>7</bNewSkillTrait2>
-		<bNewSkillTrait3>11</bNewSkillTrait3>
-		<bNewSkillTrait4>13</bNewSkillTrait4>
+		<bNewSkillTrait3>15</bNewSkillTrait3>
+		<bNewSkillTrait4>16</bNewSkillTrait4>
 		<bBuddy1>58</bBuddy1>
 		<bBuddy2>59</bBuddy2>
 		<bBuddy3>255</bBuddy3>
@@ -6469,7 +6469,7 @@
 		<bBuddy5>255</bBuddy5>
 		<bLearnToLike>10</bLearnToLike>
 		<bLearnToLikeTime>10</bLearnToLikeTime>
-		<bHated1>68</bHated1>
+		<bHated1>255</bHated1>
 		<bHatedTime1>0</bHatedTime1>
 		<bHated2>255</bHated2>
 		<bHatedTime2>0</bHatedTime2>
@@ -6553,23 +6553,23 @@
 		<bDeathRate>101</bDeathRate>
 		<bLifeMax>79</bLifeMax>
 		<bLife>79</bLife>
-		<bStrength>68</bStrength>
+		<bStrength>78</bStrength>
 		<bAgility>91</bAgility>
-		<bDexterity>61</bDexterity>
+		<bDexterity>81</bDexterity>
 		<bWisdom>71</bWisdom>
-		<bMarksmanship>67</bMarksmanship>
+		<bMarksmanship>77</bMarksmanship>
 		<bExplosive>20</bExplosive>
 		<bLeadership>38</bLeadership>
 		<bMedical>11</bMedical>
 		<bMechanical>34</bMechanical>
 		<bExpLevel>4</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>5</bOldSkillTrait>
-		<bOldSkillTrait2>9</bOldSkillTrait2>
-		<bNewSkillTrait1>14</bNewSkillTrait1>
-		<bNewSkillTrait2>12</bNewSkillTrait2>
-		<bNewSkillTrait3>19</bNewSkillTrait3>
-		<bNewSkillTrait4>7</bNewSkillTrait4>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
+		<bNewSkillTrait1>0</bNewSkillTrait1>
+		<bNewSkillTrait2>11</bNewSkillTrait2>
+		<bNewSkillTrait3>13</bNewSkillTrait3>
+		<bNewSkillTrait4>14</bNewSkillTrait4>
 		<bBuddy1>57</bBuddy1>
 		<bBuddy2>60</bBuddy2>
 		<bBuddy3>255</bBuddy3>
@@ -6577,7 +6577,7 @@
 		<bBuddy5>255</bBuddy5>
 		<bLearnToLike>59</bLearnToLike>
 		<bLearnToLikeTime>1</bLearnToLikeTime>
-		<bHated1>68</bHated1>
+		<bHated1>255</bHated1>
 		<bHatedTime1>0</bHatedTime1>
 		<bHated2>255</bHated2>
 		<bHatedTime2>0</bHatedTime2>
@@ -6667,13 +6667,13 @@
 		<bWisdom>83</bWisdom>
 		<bMarksmanship>55</bMarksmanship>
 		<bExplosive>2</bExplosive>
-		<bLeadership>14</bLeadership>
+		<bLeadership>24</bLeadership>
 		<bMedical>40</bMedical>
 		<bMechanical>8</bMechanical>
 		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>6</bOldSkillTrait>
-		<bOldSkillTrait2>6</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>9</bNewSkillTrait1>
 		<bNewSkillTrait2>18</bNewSkillTrait2>
 		<bNewSkillTrait3>19</bNewSkillTrait3>
@@ -6756,7 +6756,7 @@
 		<uiExpressionFrequency>2000</uiExpressionFrequency>
 		<PANTS>TANPANTS</PANTS>
 		<VEST>GREENVEST</VEST>
-		<SKIN>TANSKIN</SKIN>
+		<SKIN>DARKSKIN</SKIN>
 		<HAIR>BROWNHEAD</HAIR>
 		<bSex>0</bSex>
 		<ubBodyType>0</ubBodyType>
@@ -6767,24 +6767,24 @@
 		<ubNeedForSleep>8</ubNeedForSleep>
 		<bReputationTolerance>101</bReputationTolerance>
 		<bDeathRate>101</bDeathRate>
-		<bLifeMax>75</bLifeMax>
-		<bLife>75</bLife>
-		<bStrength>71</bStrength>
+		<bLifeMax>80</bLifeMax>
+		<bLife>80</bLife>
+		<bStrength>72</bStrength>
 		<bAgility>73</bAgility>
-		<bDexterity>51</bDexterity>
-		<bWisdom>56</bWisdom>
+		<bDexterity>71</bDexterity>
+		<bWisdom>66</bWisdom>
 		<bMarksmanship>77</bMarksmanship>
 		<bExplosive>12</bExplosive>
-		<bLeadership>21</bLeadership>
+		<bLeadership>18</bLeadership>
 		<bMedical>17</bMedical>
-		<bMechanical>71</bMechanical>
-		<bExpLevel>1</bExpLevel>
+		<bMechanical>31</bMechanical>
+		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>5</bOldSkillTrait>
-		<bOldSkillTrait2>5</bOldSkillTrait2>
-		<bNewSkillTrait1>12</bNewSkillTrait1>
-		<bNewSkillTrait2>14</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
+		<bNewSkillTrait1>6</bNewSkillTrait1>
+		<bNewSkillTrait2>12</bNewSkillTrait2>
+		<bNewSkillTrait3>21</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>57</bBuddy1>
 		<bBuddy2>58</bBuddy2>
@@ -6881,18 +6881,18 @@
 		<bAgility>61</bAgility>
 		<bDexterity>88</bDexterity>
 		<bWisdom>72</bWisdom>
-		<bMarksmanship>67</bMarksmanship>
+		<bMarksmanship>87</bMarksmanship>
 		<bExplosive>96</bExplosive>
 		<bLeadership>11</bLeadership>
 		<bMedical>2</bMedical>
 		<bMechanical>34</bMechanical>
-		<bExpLevel>3</bExpLevel>
+		<bExpLevel>4</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>3</bOldSkillTrait>
-		<bOldSkillTrait2>13</bOldSkillTrait2>
-		<bNewSkillTrait1>17</bNewSkillTrait1>
-		<bNewSkillTrait2>11</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
+		<bNewSkillTrait1>2</bNewSkillTrait1>
+		<bNewSkillTrait2>12</bNewSkillTrait2>
+		<bNewSkillTrait3>17</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>255</bBuddy1>
 		<bBuddy2>255</bBuddy2>
@@ -6923,7 +6923,7 @@
 		<bHatedNationalityCareLevel>1</bHatedNationalityCareLevel>
 		<bRacist>1</bRacist>
 		<bSexist>1</bSexist>
-		<sSalary>800</sSalary>
+		<sSalary>1000</sSalary>
 		<uiWeeklySalary>0</uiWeeklySalary>
 		<uiBiWeeklySalary>0</uiBiWeeklySalary>
 		<bMedicalDeposit>0</bMedicalDeposit>
@@ -6983,18 +6983,18 @@
 		<ubNeedForSleep>7</ubNeedForSleep>
 		<bReputationTolerance>101</bReputationTolerance>
 		<bDeathRate>0</bDeathRate>
-		<bLifeMax>95</bLifeMax>
-		<bLife>95</bLife>
-		<bStrength>30</bStrength>
-		<bAgility>50</bAgility>
-		<bDexterity>30</bDexterity>
-		<bWisdom>5</bWisdom>
-		<bMarksmanship>80</bMarksmanship>
-		<bExplosive>0</bExplosive>
+		<bLifeMax>100</bLifeMax>
+		<bLife>100</bLife>
+		<bStrength>100</bStrength>
+		<bAgility>100</bAgility>
+		<bDexterity>100</bDexterity>
+		<bWisdom>1</bWisdom>
+		<bMarksmanship>100</bMarksmanship>
+		<bExplosive>1</bExplosive>
 		<bLeadership>1</bLeadership>
-		<bMedical>0</bMedical>
-		<bMechanical>0</bMechanical>
-		<bExpLevel>1</bExpLevel>
+		<bMedical>1</bMedical>
+		<bMechanical>1</bMechanical>
+		<bExpLevel>5</bExpLevel>
 		<fRegresses>0</fRegresses>
 		<bOldSkillTrait>0</bOldSkillTrait>
 		<bOldSkillTrait2>0</bOldSkillTrait2>
@@ -7096,7 +7096,7 @@
 		<bStrength>69</bStrength>
 		<bAgility>68</bAgility>
 		<bDexterity>66</bDexterity>
-		<bWisdom>35</bWisdom>
+		<bWisdom>55</bWisdom>
 		<bMarksmanship>78</bMarksmanship>
 		<bExplosive>0</bExplosive>
 		<bLeadership>5</bLeadership>
@@ -7104,10 +7104,10 @@
 		<bMechanical>19</bMechanical>
 		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>9</bOldSkillTrait>
+		<bOldSkillTrait>0</bOldSkillTrait>
 		<bOldSkillTrait2>0</bOldSkillTrait2>
-		<bNewSkillTrait1>14</bNewSkillTrait1>
-		<bNewSkillTrait2>0</bNewSkillTrait2>
+		<bNewSkillTrait1>19</bNewSkillTrait1>
+		<bNewSkillTrait2>23</bNewSkillTrait2>
 		<bNewSkillTrait3>0</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>246</bBuddy1>
@@ -7174,8 +7174,8 @@
 	<PROFILE>
 		<uiIndex>64</uiIndex>
 		<Type>3</Type>
-		<zName>Slay</zName>
-		<zNickname>Terry</zNickname>
+		<zName>Terry</zName>
+		<zNickname>Slay</zNickname>
 		<ubFaceIndex>64</ubFaceIndex>
 		<usVoiceIndex>64</usVoiceIndex>
 		<usEyesX>22</usEyesX>
@@ -7204,9 +7204,9 @@
 		<bStrength>77</bStrength>
 		<bAgility>76</bAgility>
 		<bDexterity>78</bDexterity>
-		<bWisdom>59</bWisdom>
+		<bWisdom>79</bWisdom>
 		<bMarksmanship>93</bMarksmanship>
-		<bExplosive>34</bExplosive>
+		<bExplosive>24</bExplosive>
 		<bLeadership>16</bLeadership>
 		<bMedical>10</bMedical>
 		<bMechanical>44</bMechanical>
@@ -7216,7 +7216,7 @@
 		<bOldSkillTrait2>8</bOldSkillTrait2>
 		<bNewSkillTrait1>3</bNewSkillTrait1>
 		<bNewSkillTrait2>3</bNewSkillTrait2>
-		<bNewSkillTrait3>1</bNewSkillTrait3>
+		<bNewSkillTrait3>10</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>255</bBuddy1>
 		<bBuddy2>255</bBuddy2>
@@ -7416,23 +7416,23 @@
 		<bReputationTolerance>101</bReputationTolerance>
 		<bDeathRate>101</bDeathRate>
 		<bLifeMax>76</bLifeMax>
-		<bLife>33</bLife>
-		<bStrength>55</bStrength>
-		<bAgility>57</bAgility>
-		<bDexterity>67</bDexterity>
+		<bLife>53</bLife>
+		<bStrength>65</bStrength>
+		<bAgility>67</bAgility>
+		<bDexterity>77</bDexterity>
 		<bWisdom>78</bWisdom>
-		<bMarksmanship>68</bMarksmanship>
+		<bMarksmanship>48</bMarksmanship>
 		<bExplosive>9</bExplosive>
 		<bLeadership>8</bLeadership>
 		<bMedical>21</bMedical>
 		<bMechanical>67</bMechanical>
-		<bExpLevel>1</bExpLevel>
+		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>1</bOldSkillTrait>
-		<bOldSkillTrait2>1</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>8</bNewSkillTrait1>
-		<bNewSkillTrait2>8</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bNewSkillTrait2>13</bNewSkillTrait2>
+		<bNewSkillTrait3>14</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>67</bBuddy1>
 		<bBuddy2>255</bBuddy2>
@@ -7524,23 +7524,23 @@
 		<bReputationTolerance>101</bReputationTolerance>
 		<bDeathRate>101</bDeathRate>
 		<bLifeMax>73</bLifeMax>
-		<bLife>46</bLife>
-		<bStrength>31</bStrength>
-		<bAgility>36</bAgility>
-		<bDexterity>43</bDexterity>
+		<bLife>56</bLife>
+		<bStrength>51</bStrength>
+		<bAgility>66</bAgility>
+		<bDexterity>73</bDexterity>
 		<bWisdom>80</bWisdom>
-		<bMarksmanship>45</bMarksmanship>
+		<bMarksmanship>65</bMarksmanship>
 		<bExplosive>9</bExplosive>
 		<bLeadership>7</bLeadership>
 		<bMedical>17</bMedical>
-		<bMechanical>11</bMechanical>
-		<bExpLevel>1</bExpLevel>
+		<bMechanical>20</bMechanical>
+		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>5</bOldSkillTrait>
-		<bOldSkillTrait2>5</bOldSkillTrait2>
-		<bNewSkillTrait1>12</bNewSkillTrait1>
-		<bNewSkillTrait2>17</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
+		<bNewSkillTrait1>11</bNewSkillTrait1>
+		<bNewSkillTrait2>12</bNewSkillTrait2>
+		<bNewSkillTrait3>14</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>66</bBuddy1>
 		<bBuddy2>255</bBuddy2>
@@ -7644,11 +7644,11 @@
 		<bMechanical>42</bMechanical>
 		<bExpLevel>5</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>7</bOldSkillTrait>
-		<bOldSkillTrait2>7</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>2</bNewSkillTrait1>
 		<bNewSkillTrait2>2</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bNewSkillTrait3>19</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>255</bBuddy1>
 		<bBuddy2>255</bBuddy2>
@@ -7667,8 +7667,8 @@
 		<bHatedTime4>0</bHatedTime4>
 		<bHated5>255</bHated5>
 		<bHatedTime5>0</bHatedTime5>
-		<bLearnToHate>13</bLearnToHate>
-		<bLearnToHateTime>9</bLearnToHateTime>
+		<bLearnToHate>255</bLearnToHate>
+		<bLearnToHateTime>0</bLearnToHateTime>
 		<bRace>0</bRace>
 		<bNationality>8</bNationality>
 		<bAppearance>0</bAppearance>
@@ -7679,7 +7679,7 @@
 		<bHatedNationalityCareLevel>0</bHatedNationalityCareLevel>
 		<bRacist>1</bRacist>
 		<bSexist>1</bSexist>
-		<sSalary>1950</sSalary>
+		<sSalary>1500</sSalary>
 		<uiWeeklySalary>0</uiWeeklySalary>
 		<uiBiWeeklySalary>0</uiBiWeeklySalary>
 		<bMedicalDeposit>0</bMedicalDeposit>
@@ -7739,10 +7739,10 @@
 		<ubNeedForSleep>8</ubNeedForSleep>
 		<bReputationTolerance>101</bReputationTolerance>
 		<bDeathRate>101</bDeathRate>
-		<bLifeMax>94</bLifeMax>
-		<bLife>94</bLife>
+		<bLifeMax>84</bLifeMax>
+		<bLife>84</bLife>
 		<bStrength>69</bStrength>
-		<bAgility>49</bAgility>
+		<bAgility>79</bAgility>
 		<bDexterity>92</bDexterity>
 		<bWisdom>94</bWisdom>
 		<bMarksmanship>35</bMarksmanship>
@@ -7752,11 +7752,11 @@
 		<bMechanical>13</bMechanical>
 		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>6</bOldSkillTrait>
-		<bOldSkillTrait2>10</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>9</bNewSkillTrait1>
-		<bNewSkillTrait2>10</bNewSkillTrait2>
-		<bNewSkillTrait3>18</bNewSkillTrait3>
+		<bNewSkillTrait2>9</bNewSkillTrait2>
+		<bNewSkillTrait3>10</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>255</bBuddy1>
 		<bBuddy2>255</bBuddy2>
@@ -7850,18 +7850,18 @@
 		<bLifeMax>76</bLifeMax>
 		<bLife>76</bLife>
 		<bStrength>81</bStrength>
-		<bAgility>69</bAgility>
+		<bAgility>89</bAgility>
 		<bDexterity>84</bDexterity>
 		<bWisdom>88</bWisdom>
 		<bMarksmanship>95</bMarksmanship>
-		<bExplosive>68</bExplosive>
-		<bLeadership>51</bLeadership>
-		<bMedical>49</bMedical>
+		<bExplosive>48</bExplosive>
+		<bLeadership>71</bLeadership>
+		<bMedical>29</bMedical>
 		<bMechanical>22</bMechanical>
 		<bExpLevel>5</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>6</bOldSkillTrait>
-		<bOldSkillTrait2>8</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>1</bNewSkillTrait1>
 		<bNewSkillTrait2>1</bNewSkillTrait2>
 		<bNewSkillTrait3>18</bNewSkillTrait3>
@@ -7883,8 +7883,8 @@
 		<bHatedTime4>0</bHatedTime4>
 		<bHated5>255</bHated5>
 		<bHatedTime5>0</bHatedTime5>
-		<bLearnToHate>47</bLearnToHate>
-		<bLearnToHateTime>3</bLearnToHateTime>
+		<bLearnToHate>255</bLearnToHate>
+		<bLearnToHateTime>0</bLearnToHateTime>
 		<bRace>0</bRace>
 		<bNationality>16</bNationality>
 		<bAppearance>0</bAppearance>
@@ -7895,7 +7895,7 @@
 		<bHatedNationalityCareLevel>0</bHatedNationalityCareLevel>
 		<bRacist>0</bRacist>
 		<bSexist>1</bSexist>
-		<sSalary>5500</sSalary>
+		<sSalary>3000</sSalary>
 		<uiWeeklySalary>0</uiWeeklySalary>
 		<uiBiWeeklySalary>0</uiBiWeeklySalary>
 		<bMedicalDeposit>0</bMedicalDeposit>
@@ -8076,11 +8076,11 @@
 		<bMechanical>68</bMechanical>
 		<bExpLevel>1</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>1</bOldSkillTrait>
-		<bOldSkillTrait2>1</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>8</bNewSkillTrait1>
-		<bNewSkillTrait2>8</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bNewSkillTrait2>11</bNewSkillTrait2>
+		<bNewSkillTrait3>16</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>255</bBuddy1>
 		<bBuddy2>255</bBuddy2>
@@ -16381,23 +16381,23 @@
 		<bDeathRate>101</bDeathRate>
 		<bLifeMax>97</bLifeMax>
 		<bLife>97</bLife>
-		<bStrength>90</bStrength>
+		<bStrength>91</bStrength>
 		<bAgility>95</bAgility>
 		<bDexterity>94</bDexterity>
 		<bWisdom>96</bWisdom>
-		<bMarksmanship>99</bMarksmanship>
+		<bMarksmanship>93</bMarksmanship>
 		<bExplosive>97</bExplosive>
 		<bLeadership>78</bLeadership>
-		<bMedical>67</bMedical>
-		<bMechanical>98</bMechanical>
+		<bMedical>76</bMedical>
+		<bMechanical>77</bMechanical>
 		<bExpLevel>8</bExpLevel>
 		<fRegresses>0</fRegresses>
 		<bOldSkillTrait>0</bOldSkillTrait>
 		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>1</bNewSkillTrait1>
-		<bNewSkillTrait2>2</bNewSkillTrait2>
-		<bNewSkillTrait3>16</bNewSkillTrait3>
-		<bNewSkillTrait4>15</bNewSkillTrait4>
+		<bNewSkillTrait2>10</bNewSkillTrait2>
+		<bNewSkillTrait3>15</bNewSkillTrait3>
+		<bNewSkillTrait4>16</bNewSkillTrait4>
 		<bBuddy1>31</bBuddy1>
 		<bBuddy2>255</bBuddy2>
 		<bBuddy3>255</bBuddy3>
@@ -16427,7 +16427,7 @@
 		<bHatedNationalityCareLevel>0</bHatedNationalityCareLevel>
 		<bRacist>0</bRacist>
 		<bSexist>0</bSexist>
-		<sSalary>10000</sSalary>
+		<sSalary>5000</sSalary>
 		<uiWeeklySalary>0</uiWeeklySalary>
 		<uiBiWeeklySalary>0</uiBiWeeklySalary>
 		<bMedicalDeposit>0</bMedicalDeposit>
@@ -21359,9 +21359,9 @@
 		<fRegresses>0</fRegresses>
 		<bOldSkillTrait>8</bOldSkillTrait>
 		<bOldSkillTrait2>8</bOldSkillTrait2>
-		<bNewSkillTrait1>0</bNewSkillTrait1>
-		<bNewSkillTrait2>0</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bNewSkillTrait1>5</bNewSkillTrait1>
+		<bNewSkillTrait2>8</bNewSkillTrait2>
+		<bNewSkillTrait3>10</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>-1</bBuddy1>
 		<bBuddy2>-1</bBuddy2>
@@ -24983,10 +24983,10 @@
 		<uiMouthDelay>0</uiMouthDelay>
 		<uiBlinkFrequency>3000</uiBlinkFrequency>
 		<uiExpressionFrequency>2000</uiExpressionFrequency>
-		<PANTS>BLACKPANTS</PANTS>
-		<VEST>BROWNVEST</VEST>
+		<PANTS>TANPANTS</PANTS>
+		<VEST>GREENVEST</VEST>
 		<SKIN>TANSKIN</SKIN>
-		<HAIR>BLACKHEAD</HAIR>
+		<HAIR>WHITEHEAD</HAIR>
 		<bSex>0</bSex>
 		<ubBodyType>0</ubBodyType>
 		<uiBodyTypeSubFlags>0</uiBodyTypeSubFlags>
@@ -25009,11 +25009,11 @@
 		<bMechanical>8</bMechanical>
 		<bExpLevel>4</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>9</bOldSkillTrait>
-		<bOldSkillTrait2>9</bOldSkillTrait2>
-		<bNewSkillTrait1>23</bNewSkillTrait1>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
+		<bNewSkillTrait1>4</bNewSkillTrait1>
 		<bNewSkillTrait2>14</bNewSkillTrait2>
-		<bNewSkillTrait3>20</bNewSkillTrait3>
+		<bNewSkillTrait3>23</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>59</bBuddy1>
 		<bBuddy2>60</bBuddy2>
@@ -26838,18 +26838,18 @@
 		<bAgility>84</bAgility>
 		<bDexterity>88</bDexterity>
 		<bWisdom>72</bWisdom>
-		<bMarksmanship>61</bMarksmanship>
+		<bMarksmanship>71</bMarksmanship>
 		<bExplosive>17</bExplosive>
 		<bLeadership>28</bLeadership>
 		<bMedical>6</bMedical>
-		<bMechanical>38</bMechanical>
-		<bExpLevel>1</bExpLevel>
+		<bMechanical>28</bMechanical>
+		<bExpLevel>2</bExpLevel>
 		<fRegresses>0</fRegresses>
-		<bOldSkillTrait>13</bOldSkillTrait>
-		<bOldSkillTrait2>13</bOldSkillTrait2>
+		<bOldSkillTrait>0</bOldSkillTrait>
+		<bOldSkillTrait2>0</bOldSkillTrait2>
 		<bNewSkillTrait1>11</bNewSkillTrait1>
 		<bNewSkillTrait2>15</bNewSkillTrait2>
-		<bNewSkillTrait3>0</bNewSkillTrait3>
+		<bNewSkillTrait3>23</bNewSkillTrait3>
 		<bNewSkillTrait4>0</bNewSkillTrait4>
 		<bBuddy1>63</bBuddy1>
 		<bBuddy2>255</bBuddy2>

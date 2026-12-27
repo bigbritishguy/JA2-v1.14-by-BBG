@@ -1943,15 +1943,15 @@
 	<LOADBEARINGEQUIPMENT>
 		<lbeIndex>97</lbeIndex>                                     <!-- Radio set -->
 		<lbeClass>3</lbeClass>
-		<lbeCombo>0</lbeCombo>
+		<lbeCombo>1</lbeCombo>
 		<lbeFilledSize>30</lbeFilledSize>
 		<lbeAvailableVolume>0</lbeAvailableVolume>
 		<lbePocketsAvailable>0</lbePocketsAvailable>
 		<lbePocketIndex1>16</lbePocketIndex1>
 		<lbePocketIndex2>16</lbePocketIndex2>
-		<lbePocketIndex3>0</lbePocketIndex3>
-		<lbePocketIndex4>0</lbePocketIndex4>
-		<lbePocketIndex5>0</lbePocketIndex5>
+		<lbePocketIndex3>17</lbePocketIndex3>
+		<lbePocketIndex4>17</lbePocketIndex4>
+		<lbePocketIndex5>5</lbePocketIndex5>
 		<lbePocketIndex6>0</lbePocketIndex6>
 		<lbePocketIndex7>0</lbePocketIndex7>
 		<lbePocketIndex8>0</lbePocketIndex8>

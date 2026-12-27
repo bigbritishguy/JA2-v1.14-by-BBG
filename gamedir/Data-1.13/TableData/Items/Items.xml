@@ -1713,7 +1713,7 @@
 		<ubWeight>211</ubWeight>
 		<ItemSize>8</ItemSize>
 		<usPrice>1800</usPrice>
-		<ubCoolness>8</ubCoolness>
+		<ubCoolness>10</ubCoolness>
 		<bRepairEase>-2</bRepairEase>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
@@ -4335,7 +4335,7 @@
 		<ubPerPocket>2</ubPerPocket>
 		<ItemSize>24</ItemSize>
 		<usPrice>800</usPrice>
-		<ubCoolness>8</ubCoolness>
+		<ubCoolness>10</ubCoolness>
 		<bRepairEase>-4</bRepairEase>
 		<BR_NewInventory>2</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
@@ -8898,7 +8898,7 @@
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>183</ubGraphicNum>
 		<ubWeight>12</ubWeight>
-		<ItemSize>24</ItemSize>
+		<ItemSize>7</ItemSize>
 		<usPrice>40</usPrice>
 		<ubCoolness>3</ubCoolness>
 		<bReliability>3</bReliability>
@@ -28144,7 +28144,7 @@
 		<ubWeight>70</ubWeight>
 		<ItemSize>6</ItemSize>
 		<usPrice>2200</usPrice>
-		<ubCoolness>9</ubCoolness>
+		<ubCoolness>10</ubCoolness>
 		<bRepairEase>-3</bRepairEase>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
@@ -29380,7 +29380,7 @@
 		<ubPerPocket>2</ubPerPocket>
 		<ItemSize>24</ItemSize>
 		<usPrice>600</usPrice>
-		<ubCoolness>8</ubCoolness>
+		<ubCoolness>10</ubCoolness>
 		<bRepairEase>-4</bRepairEase>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
@@ -29415,7 +29415,7 @@
 		<ubPerPocket>2</ubPerPocket>
 		<ItemSize>24</ItemSize>
 		<usPrice>500</usPrice>
-		<ubCoolness>8</ubCoolness>
+		<ubCoolness>10</ubCoolness>
 		<bRepairEase>-4</bRepairEase>
 		<BR_NewInventory>1</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
@@ -52123,9 +52123,9 @@
 		<nasLayoutClass>1</nasLayoutClass>
 		<ubGraphicType>2</ubGraphicType>
 		<ubGraphicNum>239</ubGraphicNum>
-		<ubWeight>25</ubWeight>
+		<ubWeight>40</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
-		<ItemSize>34</ItemSize>
+		<ItemSize>9</ItemSize>
 		<usPrice>50</usPrice>
 		<ubCoolness>1</ubCoolness>
 		<buddyitem>1724</buddyitem>
@@ -52148,9 +52148,9 @@
 		<nasLayoutClass>1</nasLayoutClass>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>902</ubGraphicNum>
-		<ubWeight>25</ubWeight>
+		<ubWeight>60</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
-		<ItemSize>34</ItemSize>
+		<ItemSize>9</ItemSize>
 		<usPrice>200</usPrice>
 		<ubCoolness>2</ubCoolness>
 		<bRepairEase>-1</bRepairEase>
@@ -52176,12 +52176,12 @@
 		<nasLayoutClass>1</nasLayoutClass>
 		<ubGraphicType>1</ubGraphicType>
 		<ubGraphicNum>901</ubGraphicNum>
-		<ubWeight>102</ubWeight>
+		<ubWeight>160</ubWeight>
 		<ubPerPocket>1</ubPerPocket>
-		<ItemSize>34</ItemSize>
+		<ItemSize>9</ItemSize>
 		<usPrice>2700</usPrice>
 		<ubCoolness>6</ubCoolness>
-		<bRepairEase>-3</bRepairEase>
+		<bRepairEase>-2</bRepairEase>
 		<BR_NewInventory>4</BR_NewInventory>
 		<BR_UsedInventory>1</BR_UsedInventory>
 		<usRiotShieldStrength>52</usRiotShieldStrength>

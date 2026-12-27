@@ -2445,15 +2445,15 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 	<!-- Hummer -->
 	<VEHICLE>
 		<uiIndex>160</uiIndex>
-		<Name>Hummer</Name>
-		<LongName>Hummer</LongName>
-		<ShortName>Hummer</ShortName>
-		<MvtTypes>1</MvtTypes>
+		<Name>Humvee</Name>
+		<LongName>Humvee</LongName>
+		<ShortName>Humvee</ShortName>
+		<MvtTypes>2</MvtTypes>
 		<StiFaceIcon>INTERFACE\Hummer.sti</StiFaceIcon>
-		<SeatingCapacities>6</SeatingCapacities>
+		<SeatingCapacities>10</SeatingCapacities>
 		<EnterVehicleSndID>85</EnterVehicleSndID>
 		<MoveVehicleSndID>82</MoveVehicleSndID>
-		<VehicleArmourType>167</VehicleArmourType>
+		<VehicleArmourType>818</VehicleArmourType>
 		<VehicleEnabled>1</VehicleEnabled>
 		<Neutral>1</Neutral>
 		<Pilot>-1</Pilot>
@@ -2634,10 +2634,10 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		<ShortName>Truck</ShortName>		
 		<MvtTypes>1</MvtTypes>
 		<StiFaceIcon>INTERFACE\ice Cream Truck.sti</StiFaceIcon>
-		<SeatingCapacities>6</SeatingCapacities>
+		<SeatingCapacities>10</SeatingCapacities>
 		<EnterVehicleSndID>85</EnterVehicleSndID>
 		<MoveVehicleSndID>82</MoveVehicleSndID>
-		<VehicleArmourType>164</VehicleArmourType>
+		<VehicleArmourType>168</VehicleArmourType>
 		<VehicleEnabled>1</VehicleEnabled>
 		<Neutral>1</Neutral>
 		<Pilot>-1</Pilot>
@@ -2724,7 +2724,7 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		<ShortName>Heli</ShortName>	
 		<MvtTypes>4</MvtTypes>
 		<StiFaceIcon></StiFaceIcon>
-		<SeatingCapacities>6</SeatingCapacities>
+		<SeatingCapacities>10</SeatingCapacities>
 		<EnterVehicleSndID>85</EnterVehicleSndID>
 		<MoveVehicleSndID>82</MoveVehicleSndID>
 		<VehicleArmourType>164</VehicleArmourType>
@@ -3264,12 +3264,12 @@ Compartment			Seats in different compartments cannot be swapped in combat.
 		<Name>Jeep</Name>
 		<LongName>Jeep</LongName>
 		<ShortName>Jeep</ShortName>
-		<MvtTypes>1</MvtTypes>
+		<MvtTypes>2</MvtTypes>
 		<StiFaceIcon>INTERFACE\Jeep.sti</StiFaceIcon>
-		<SeatingCapacities>4</SeatingCapacities>
+		<SeatingCapacities>10</SeatingCapacities>
 		<EnterVehicleSndID>85</EnterVehicleSndID>
 		<MoveVehicleSndID>82</MoveVehicleSndID>
-		<VehicleArmourType>164</VehicleArmourType>
+		<VehicleArmourType>830</VehicleArmourType>
 		<Neutral>1</Neutral>
 		<VehicleEnabled>1</VehicleEnabled>
 		<Pilot>-1</Pilot>
