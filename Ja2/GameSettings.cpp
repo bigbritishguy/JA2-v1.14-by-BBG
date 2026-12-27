@@ -306,7 +306,7 @@ BOOLEAN LoadGameSettings()
 			gGameSettings.fOptions[TOPTION_ALLOW_SOLDIER_TOOLTIPS]      = FALSE;
 
 		if (!is_networked)
-			gGameSettings.fOptions[TOPTION_USE_AUTO_SAVE]               = iniReader.ReadBoolean("JA2 Game Settings","TOPTION_USE_AUTO_SAVE"                    ,  FALSE );
+			gGameSettings.fOptions[TOPTION_USE_AUTO_SAVE]               = iniReader.ReadBoolean("JA2 Game Settings","TOPTION_USE_AUTO_SAVE"                    ,  TRUE );	// v1.14 (2026-12-27): on by default
 		else
 			gGameSettings.fOptions[TOPTION_USE_AUTO_SAVE]				= FALSE;
 
@@ -790,7 +790,7 @@ void InitGameSettings()
 	gGameSettings.fOptions[ TOPTION_RAIN_SOUND ]						= TRUE;
 	gGameSettings.fOptions[ TOPTION_ALLOW_CROWS ]						= TRUE;
 	gGameSettings.fOptions[ TOPTION_ALLOW_SOLDIER_TOOLTIPS ]			= TRUE;
-	gGameSettings.fOptions[ TOPTION_USE_AUTO_SAVE ]						= FALSE;
+	gGameSettings.fOptions[ TOPTION_USE_AUTO_SAVE ]						= TRUE;	// v1.14 (2026-12-27): on by default
 	gGameSettings.fOptions[ TOPTION_SILENT_SKYRIDER ]					= FALSE;
 	//gGameSettings.fOptions[ TOPTION_LOW_CPU_USAGE ]						= FALSE;
 	gGameSettings.fOptions[ TOPTION_ENHANCED_DESC_BOX ]					= TRUE;
