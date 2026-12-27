@@ -39,7 +39,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [Chinese, German, English, French, Polish, Italian, Dutch, Russian]
+        # v1.14 (2026-12-27): English only while testing. Upstream also builds
+        # Chinese, German, French, Polish, Italian, Dutch, Russian
+        language: [English]
 
     steps:
       - name: Download versions.env
