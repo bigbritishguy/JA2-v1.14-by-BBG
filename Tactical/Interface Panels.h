@@ -138,7 +138,6 @@ void CheckForReEvaluateDisabledINVPanelButtons( );
 void CheckForDisabledForGiveItem( );
 void ReevaluateItemHatches( SOLDIERTYPE *pSoldier, BOOLEAN fEnable );
 //CHRISL: New function to deal with rendering backpack buttons
-void RenderBackpackButtons(int bpAction);
 
 void HandlePanelFaceAnimations( SOLDIERTYPE *pSoldier );
 
@@ -152,7 +151,6 @@ void FinishAnySkullPanelAnimations( );
 SoldierID FindNextMercInTeamPanel( SOLDIERTYPE *pSoldier, BOOLEAN fGoodForLessOKLife, BOOLEAN fOnlyRegularMercs );
 
 // CHRISL: New callback functions for backpack buttons
-BOOLEAN ChangeDropPackStatus(SOLDIERTYPE *pSoldier, BOOLEAN newStatus);
 
 // HEADROCK HAM 4: This variable tells the program what "page" of the description box we are currently looking at.
 // By saving this in memory, we tell the DescBox which background and values to draw, and make sure that we end up

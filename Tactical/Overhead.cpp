@@ -136,7 +136,6 @@ UINT16   giMAXIMUM_NUMBER_OF_CIVS = CODE_MAXIMUM_NUMBER_OF_CIVS;
 //forward declarations of common classes to eliminate includes
 class OBJECTTYPE;
 class SOLDIERTYPE;
-extern void HandleTBPickUpBackpacks(BOOLEAN fAll);
 extern void HandleBestSightingPositionInRealtime();
 extern INT32 GetCurrentBalance( void );
 
@@ -7880,9 +7879,6 @@ BOOLEAN CheckForEndOfBattle( BOOLEAN fAnEnemyRetreated )
 
 		// Flugente: in any case, reset creature attack variables
 		ResetCreatureAttackVariables();
-
-        // sevenfm: pick up dropped backpacks
-        HandleTBPickUpBackpacks(TRUE);
 
         // sevenfm: switch off radio
 		//SwitchOffAllRadio();

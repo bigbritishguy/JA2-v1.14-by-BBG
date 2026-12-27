@@ -320,9 +320,6 @@ void HandleTBLocateNextMerc( void );
 void HandleTBLocatePrevMerc( void );
 void HandleTBLevelDown(void);
 void HandleTBLevelUp(void);
-void HandleTBBackpacks(void);
-void HandleTBDropBackpacks( void );
-void HandleTBPickUpBackpacks( void );
 void HandleTBSoldierRun( void );
 void HandleTBSkillsMenu(void);
 
@@ -3356,10 +3353,6 @@ void GetKeyboardInput( UINT32 *puiNewEvent )
 				}
 				break;
 
-			case 'B':
-				//Drop/Pick up backpack for all mercs on current map
-				HandleTBBackpacks();
-				break;
 			case 'c':
 
 				if ( fAlt && fCtrl )
@@ -3648,10 +3641,6 @@ void GetKeyboardInput( UINT32 *puiNewEvent )
 				break;
 
 			case 'F':
-				if( fCtrl && UsingNewInventorySystem() == true )
-				{
-					HandleTBPickUpBackpacks();
-				}
 				SeperateItems();
 				if( fCtrl )
 					StackAndSort( TRUE );
@@ -7358,7 +7347,7 @@ void HandleAltMouseTBWheel( void )
 					;
 			}
 			else if (_KeyDown(CTRL))		// CTRL+ALT
-				HandleTBPickUpBackpacks();
+				;
 			else								// ALT
 				HandleTBGotoHigherStance();
 			else if (_KeyDown(CTRL))
@@ -7384,7 +7373,7 @@ void HandleAltMouseTBWheel( void )
 					;
 			}
 			else if (_KeyDown(CTRL))		// CTRL+ALT
-				HandleTBDropBackpacks();
+				;
 			else								// ALT
 				HandleTBGotoLowerStance();
 			else if (_KeyDown(CTRL))
@@ -8369,109 +8358,6 @@ void HandleTBLevelUp(void)
 	}
 }
 
-void HandleTBBackpacks(void)
-{
-	if (UsingNewInventorySystem())
-	{
-		bool backpackDropped = false;
-		SOLDIERTYPE* pTeamSoldier;
-
-		for ( SoldierID ubLoop = gTacticalStatus.Team[gbPlayerNum].bFirstID; ubLoop <= gTacticalStatus.Team[gbPlayerNum].bLastID; ++ubLoop )
-		{
-			pTeamSoldier = ubLoop;
-
-			if (OK_CONTROLLABLE_MERC(pTeamSoldier) && pTeamSoldier->flags.DropPackFlag)
-			{
-				backpackDropped = true;
-				break;
-			}
-		}
-
-		if (backpackDropped)
-		{
-			HandleTBPickUpBackpacks();
-		}
-		else
-		{
-			HandleTBDropBackpacks();
-		}
-	}
-}
-
-void HandleTBDropBackpacks( void )
-{
-	//if( UsingNewInventorySystem() && gusSelectedSoldier != NOBODY )
-	if ( UsingNewInventorySystem() )
-	{
-		//SOLDIERTYPE *pSoldier = gusSelectedSoldier;
-		SOLDIERTYPE *pTeamSoldier;
-
-		INT16	sAPCost = APBPConstants[AP_BACK_PACK];
-		INT32	iBPCost = APBPConstants[BP_BACK_PACK];
-
-		for ( SoldierID ubLoop = gTacticalStatus.Team[gbPlayerNum].bFirstID; ubLoop <= gTacticalStatus.Team[gbPlayerNum].bLastID; ++ubLoop )
-		{
-			pTeamSoldier = ubLoop;
-
-			if ( OK_CONTROLLABLE_MERC( pTeamSoldier ) &&
-				OK_INTERRUPT_MERC( pTeamSoldier ) &&
-				!AM_A_ROBOT( pTeamSoldier ) &&
-				EnoughPoints( pTeamSoldier, sAPCost, iBPCost, FALSE ) &&
-				//pTeamSoldier->bAssignment == pSoldier->bAssignment &&
-				pTeamSoldier->bAssignment < ON_DUTY &&
-				pTeamSoldier->inv[BPACKPOCKPOS].exists() &&
-				!pTeamSoldier->flags.DropPackFlag )
-			{
-				if ( ChangeDropPackStatus( pTeamSoldier, TRUE ) )
-				{
-					ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_SOLDIER_DROP], pTeamSoldier->GetName() );
-				}
-			}
-		}
-
-		fCharacterInfoPanelDirty = TRUE;
-		fInterfacePanelDirty = DIRTYLEVEL2;
-		//ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_ALL_DROP] );
-	}
-}
-
-void HandleTBPickUpBackpacks( void )
-{
-	//if( UsingNewInventorySystem() && gusSelectedSoldier != NOBODY )
-	if( UsingNewInventorySystem() )
-	{
-		//SOLDIERTYPE *pSoldier = gusSelectedSoldier;
-		SOLDIERTYPE	*pTeamSoldier;
-
-		INT16	sAPCost = APBPConstants[AP_BACK_PACK];
-		INT32	iBPCost = APBPConstants[BP_BACK_PACK];
-
-		for( SoldierID ubLoop = gTacticalStatus.Team[gbPlayerNum].bFirstID; ubLoop <= gTacticalStatus.Team[gbPlayerNum].bLastID; ++ubLoop )
-		{
-			pTeamSoldier = ubLoop;
-
-			if( OK_CONTROLLABLE_MERC( pTeamSoldier ) &&
-				OK_INTERRUPT_MERC( pTeamSoldier ) &&
-				!AM_A_ROBOT( pTeamSoldier ) &&
-				EnoughPoints(pTeamSoldier, sAPCost, iBPCost, FALSE) &&
-				//pTeamSoldier->bAssignment == pSoldier->bAssignment &&
-				pTeamSoldier->bAssignment < ON_DUTY &&
-				!pTeamSoldier->inv[BPACKPOCKPOS].exists() &&
-				pTeamSoldier->flags.DropPackFlag )
-			{				
-				if( ChangeDropPackStatus(pTeamSoldier, FALSE) )
-				{
-					ScreenMsg(FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_SOLDIER_PICKUP], pTeamSoldier->GetName());
-				}
-			}
-		}
-
-		fCharacterInfoPanelDirty = TRUE;
-		fInterfacePanelDirty = DIRTYLEVEL2;
-		//ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_ALL_PICKUP] );
-	}
-}
-
 void HandleTBSoldierRun( void )
 {
 	SOLDIERTYPE *pSoldier = gusSelectedSoldier;
@@ -8653,8 +8539,10 @@ void HandleTacticalInventoryMenu( void )
 
 	gzUserDefinedButtonColor[8] = FONT_MCOLOR_LTGREEN;
 	gzUserDefinedButtonColor[9] = FONT_MCOLOR_LTGREEN;
-	gzUserDefinedButtonColor[10] = FONT_MCOLOR_LTYELLOW;
-	gzUserDefinedButtonColor[11] = FONT_MCOLOR_LTYELLOW;
+
+	// v1.14 (2026-12-27): dropping and picking up all backpacks was removed, leave their two buttons empty
+	gzUserDefinedButton[10][0] = 0;
+	gzUserDefinedButton[11][0] = 0;
 
 	DoMessageBox( MSG_BOX_BASIC_STYLE,  szTacticalInventoryDialogString[0], GAME_SCREEN, MSG_BOX_FLAG_GENERIC_SIXTEEN_BUTTONS, TacticalInventoryMessageBoxCallBack, NULL );
 }
@@ -8693,11 +8581,9 @@ void TacticalInventoryMessageBoxCallBack( UINT8 ubExitValue )
 	case 10:	// ammo boxes
 		HandleTacticalAmmoCrates( AMMO_BOX );
 		break;
-	case 11:	// drop backpacks
-		HandleTBDropBackpacks();
+	case 11:
 		break;
-	case 12:	// pickup backpacks
-		HandleTBPickUpBackpacks();
+	case 12:
 		break;
 	case 13:
 		break;
@@ -9659,43 +9545,3 @@ BOOLEAN CheckAutoBandage(void)
 	return FALSE;
 }
 
-void HandleTBPickUpBackpacks(BOOLEAN fAll)
-{
-	if (UsingNewInventorySystem() && (fAll || gusSelectedSoldier != NOBODY))
-	{
-		SOLDIERTYPE* pSoldier = NULL;
-		SOLDIERTYPE* pTeamSoldier;
-
-		if (gusSelectedSoldier != NOBODY)
-		{
-			pSoldier = gusSelectedSoldier;
-		}
-
-		INT16	sAPCost = APBPConstants[AP_BACK_PACK];
-		INT32	iBPCost = APBPConstants[BP_BACK_PACK];
-
-		for ( SoldierID ubLoop = gTacticalStatus.Team[gbPlayerNum].bFirstID; ubLoop <= gTacticalStatus.Team[gbPlayerNum].bLastID; ++ubLoop )
-		{
-			pTeamSoldier = ubLoop;
-
-			if (pTeamSoldier &&
-				OK_CONTROLLABLE_MERC(pTeamSoldier) &&
-				OK_INTERRUPT_MERC(pTeamSoldier) &&
-				!AM_A_ROBOT(pTeamSoldier) &&
-				//!pTeamSoldier->IsBoxer() &&
-				EnoughPoints(pTeamSoldier, sAPCost, iBPCost, FALSE) &&
-				(fAll || pTeamSoldier->bAssignment == pSoldier->bAssignment) &&
-				!pTeamSoldier->inv[BPACKPOCKPOS].exists() &&
-				pTeamSoldier->flags.DropPackFlag)
-			{
-				if (ChangeDropPackStatus(pTeamSoldier, FALSE))
-				{
-					ScreenMsg(FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[11], pTeamSoldier->GetName());
-				}
-			}
-		}
-
-		fCharacterInfoPanelDirty = TRUE;
-		fInterfacePanelDirty = DIRTYLEVEL2;
-	}
-}

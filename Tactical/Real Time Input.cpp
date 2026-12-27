@@ -118,8 +118,6 @@ extern void HandleTBReloadAll( void );
 extern void HandleTBEnterTurnbased( void );
 extern void HandleTBToggleSneak( void );
 extern void HandleTBSoldierRun( void );
-extern void HandleTBPickUpBackpacks( void );
-extern void HandleTBDropBackpacks( void );
 extern void HandleTBLocatePrevMerc( void );
 extern void HandleTBLocateNextMerc( void );
 extern void HandleTBLevelDown(void);
@@ -1871,7 +1869,7 @@ void HandleAltMouseRTWheel(void)
 					;
 			}
 			else if (_KeyDown(CTRL))		// CTRL+ALT
-				HandleTBPickUpBackpacks();
+				;
 			else								// ALT
 				HandleTBGotoHigherStance();
 			else if (_KeyDown(CTRL))
@@ -1897,7 +1895,7 @@ void HandleAltMouseRTWheel(void)
 					;
 			}
 			else if (_KeyDown(CTRL))		// CTRL+ALT
-				HandleTBDropBackpacks();
+				;
 			else								// ALT
 				HandleTBGotoLowerStance();
 			else if (_KeyDown(CTRL))

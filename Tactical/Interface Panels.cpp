@@ -19,7 +19,6 @@
 	#include "Utilities.h"
 	#include "Sound Control.h"
 	#include "Interface Panels.h"
-	#include "Debug Control.h"
 	#include "Animation Control.h"
 	#include "Soldier Control.h"
 	#include "PATHAI.H"
@@ -189,10 +188,6 @@ int SM_DONE_Y;
 int SM_MAPSCREEN_X;
 int SM_MAPSCREEN_Y;
 // CHRISL: backpack buttons
-int SM_DROPPACK_X;
-int SM_DROPPACK_Y;
-extern int INV_BDROP_X;
-extern int INV_BDROP_Y;
 
 int SM_POSITIONB_X;
 int SM_POSITIONB_Y;
@@ -353,7 +348,6 @@ enum
 	STANCE_IMAGES,
 	DONE_IMAGES,
 	MAPSCREEN_IMAGES,
-	BACKPACK_IMAGES,
 	//HOP_IMAGES, //legion by Jazz
 	NUM_SM_BUTTON_IMAGES
 };
@@ -373,11 +367,6 @@ INT32		iTEAMPanelImages	[ NUM_TEAM_BUTTON_IMAGES ];
 INT32		giSMStealthImages	= -1;
 INT32		giSMStealthButton	= -1;
 
-// CHRISL: Backpack buttons
-INT32		giSMDropPackImages			= -1;
-INT32		giSMDropPackButton			= -1;
-// v1.14 (2026-12-27): are the pictures of the inventory panel buttons loaded? The drop pack button uses one of them
-static BOOLEAN	gfSMPanelImagesLoaded	= FALSE;
 
 BOOLEAN		gfSwitchPanel		= FALSE;
 UINT8		gbNewPanel			= SM_PANEL;
@@ -487,12 +476,6 @@ INT8		gbStanceButPos[2][3][3] =
 	19,		17,		18
 };
 
-//CHRISL: New arrays to deal with backpack button positions
-INT8		gbDropPackButPos[2][2] =
-{
-	2,	3,
-	3,	2
-};
 
 //Legion by Jazz
 //void BtnOknoCallback(GUI_BUTTON *btn,INT32 reason); 
@@ -523,7 +506,6 @@ void BtnSMDoneCallback(GUI_BUTTON *btn,INT32 reason);
 void BtnMapScreenCallback(GUI_BUTTON *btn,INT32 reason);
 
 // CHRISL: New callback functions for backpack buttons
-void BtnDropPackCallback(GUI_BUTTON *btn,INT32 reason);
 
 void BtnPrevMercCallback(GUI_BUTTON *btn,INT32 reason);
 void BtnNextMercCallback(GUI_BUTTON *btn,INT32 reason);
@@ -857,7 +839,6 @@ void UpdateSMPanel( )
 		giSMStealthButton = QuickCreateButton( giSMStealthImages, SM_STEALTHMODE_X, SM_STEALTHMODE_Y,
 										BUTTON_TOGGLE, MSYS_PRIORITY_HIGH - 1,
 										DEFAULT_MOVE_CALLBACK, (GUI_CALLBACK)BtnStealthModeCallback );
-		RenderBackpackButtons(ACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 
 		SetButtonFastHelpText( giSMStealthButton, TacticalStr[ TOGGLE_STEALTH_MODE_POPUPTEXT ] );
 
@@ -869,7 +850,6 @@ void UpdateSMPanel( )
 			{
 					DisableButton( giSMStealthButton );
 			}
-			RenderBackpackButtons(DISABLE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 		}
 	}
 
@@ -1048,7 +1028,6 @@ void UpdateSMPanel( )
 		{
 				DisableButton( giSMStealthButton );
 		}
-		RenderBackpackButtons(DISABLE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 	}
 	else
 	{
@@ -1075,8 +1054,6 @@ void UpdateSMPanel( )
 		{
 				EnableButton( giSMStealthButton );
 		}
-		if(!gfInItemDescBox)
-			RenderBackpackButtons(ENABLE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 	}
 
 	// CJC Dec 4 2002: or if item pickup menu is up
@@ -1135,105 +1112,6 @@ void ReevaluateItemHatches( SOLDIERTYPE *pSoldier, BOOLEAN fAllValid )
 
 	fInterfacePanelDirty = DIRTYLEVEL2;
 }
-
-// v1.14 (2026-12-27): always removes the drop pack button and its picture together, so neither can be left behind
-static void RemoveDropPackButton( void )
-{
-	if(giSMDropPackButton != -1)
-		RemoveButton( giSMDropPackButton );
-	if(giSMDropPackImages != -1)
-		UnloadButtonImage( giSMDropPackImages );
-	giSMDropPackImages	= -1;
-	giSMDropPackButton	= -1;
-}
-
-//CHRISL: Function to handle backpack button rendering
-void RenderBackpackButtons(int bpAction)
-{
-	// v1.14 (2026-12-27): cleaning up is always allowed. The checks below used to skip it on some screens, which left the button and
-	// its picture behind.
-	if(bpAction == DEACTIVATE_BUTTON || bpAction == UNLOAD_BUTTON)
-	{
-		RemoveDropPackButton( );
-		return;
-	}
-	// v1.14 (2026-12-27): the button needs the pictures of the inventory panel, don't make it while they aren't loaded
-	if(!gfSMPanelImagesLoaded)
-		return;
-	// Only run function if we're using new inventory system
-	if((UsingNewInventorySystem() == false))
-		return;
-	// Only run this if we're not on the strategic screen
-	if(guiCurrentItemDescriptionScreen == MAP_SCREEN)
-		return;
-	// Only run if the Tactical Inventory Panel is open
-	if(gsCurInterfacePanel != SM_PANEL)
-		return;
-	// Don't run if keyring is open
-	if(gfInKeyRingPopup)
-		return;
-	// If Merc hasn't been set, default to first merc
-	if(gpSMCurrentMerc==NULL)
-		gpSMCurrentMerc = MercPtrs[ 0 ];
-	Assert(gpSMCurrentMerc!=NULL);
-	// Deal with buttons depending on which screen is currently active
-	switch (bpAction)
-	{
-		case ACTIVATE_BUTTON:
-			// Activate buttons
-			RemoveDropPackButton( );
-			gpSMCurrentMerc->flags.DropPackFlag = FALSE;
-			if(gpSMCurrentMerc->inv[BPACKPOCKPOS].exists() == FALSE)
-			{
-				for(unsigned int wi = 0; wi < guiNumWorldItems; wi++)
-				{
-					if(gWorldItems[wi].soldierID == gpSMCurrentMerc->ubID && gWorldItems[wi].object.exists() == true)
-					{
-						gpSMCurrentMerc->flags.DropPackFlag = TRUE;
-						break;
-					}
-				}
-			}
-			giSMDropPackImages	= UseLoadedButtonImage( iSMPanelImages[ BACKPACK_IMAGES  ] ,-1 ,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][0],-1,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][1],-1 );
-			//giSMDropPackImages	= UseLoadedButtonImage( iSMPanelImages[ BACKPACK_IMAGES  ] ,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][0] ,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][0],-1,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][1],-1 );
-
-			// v1.14 (2026-12-27): without a picture, go on without this button and make a note of it. This used to stop the game.
-			if(giSMDropPackImages == -1)
-			{
-				static BOOLEAN fReported = FALSE;
-				if(!fReported)
-				{
-					CHAR8 zReport[ 160 ];
-					sprintf( zReport, "Drop pack button has no picture: panel picture %d, %d of %d button pictures in use", iSMPanelImages[ BACKPACK_IMAGES ], GetNumButtonPicsLoaded( ), MAX_BUTTON_PICS );
-					LiveMessage( zReport );
-					fReported = TRUE;
-				}
-				return;
-			}
-
-			giSMDropPackButton	= QuickCreateButton( giSMDropPackImages, SM_DROPPACK_X, SM_DROPPACK_Y,
-													BUTTON_TOGGLE, MSYS_PRIORITY_HIGH - 1,
-													DEFAULT_MOVE_CALLBACK, (GUI_CALLBACK)BtnDropPackCallback );
-			//SetButtonFastHelpText( giSMDropPackButton, TacticalStr[  ] );
-			break;
-		case ENABLE_BUTTON:
-			// Enable buttons
-			if(giSMDropPackButton == -1)
-			{
-				RenderBackpackButtons(DEACTIVATE_BUTTON);
-				RenderBackpackButtons(ACTIVATE_BUTTON);
-			}
-			if(giSMDropPackButton != -1)
-				EnableButton( giSMDropPackButton );
-			break;
-		case DISABLE_BUTTON:
-			// Disable buttons
-			if(giSMDropPackButton != -1)
-				DisableButton( giSMDropPackButton );
-			break;
-	}
-}
-
 
 void EnableSMPanelButtons( BOOLEAN fEnable , BOOLEAN fFromItemPickup )
 {
@@ -1306,7 +1184,6 @@ void EnableSMPanelButtons( BOOLEAN fEnable , BOOLEAN fFromItemPickup )
 				{
 					EnableButton( giSMStealthButton );
 				}
-				RenderBackpackButtons(ENABLE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 
 				if ( gfDisableTacticalPanelButtons )
 				{
@@ -1349,7 +1226,6 @@ void EnableSMPanelButtons( BOOLEAN fEnable , BOOLEAN fFromItemPickup )
 			{
 					DisableButton( giSMStealthButton );
 			}
-			RenderBackpackButtons(DISABLE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 
 			if ( !fFromItemPickup )
 			{
@@ -1882,8 +1758,6 @@ BOOLEAN InitializeSMPanelCoordsNew()
 	SM_OPTIONSB_Y			= ( 165 + INV_INTERFACE_START_Y );
 	
 	// CHRISL: Backpack buttons
-	SM_DROPPACK_X			= ( 612 + INTERFACE_START_X );
-	SM_DROPPACK_Y			= ( 39 + INV_INTERFACE_START_Y );
 	SM_MAPSCREEN_X			= xResOffset + (xResSize - 146);	// 152
 	SM_DONE_X				= xResOffset + (xResSize - 146);	// 152
 
@@ -2041,6 +1915,10 @@ BOOLEAN InitializeSMPanel(	)
 	// Define region for viewport
 	MSYS_DefineRegion( &gViewportRegion, 0, 0 ,gsVIEWPORT_END_X, gsVIEWPORT_WINDOW_END_Y, MSYS_PRIORITY_NORMAL, VIDEO_NO_CURSOR, MSYS_NO_CALLBACK, MSYS_NO_CALLBACK );
 
+	// v1.14 (2026-12-27): if Merc hasn't been set, default to first merc (the removed drop pack button used to do this)
+	if ( gpSMCurrentMerc == NULL )
+		gpSMCurrentMerc = MercPtrs[ 0 ];
+
 	// Create buttons
 	CHECKF( CreateSMPanelButtons( ) );
 
@@ -2131,8 +2009,6 @@ BOOLEAN CreateSMPanelButtons( )
 	//CHAR8 ubString3[48]; //legion
 
 	// CHRISL: Reset backpack buttons as well
-	// v1.14 (2026-12-27): remove a drop pack button that is still there, this used to only forget about it
-	RemoveDropPackButton( );
 	giSMStealthImages = -1;
 	giSMStealthButton = -1;
 	gfUIStanceDifferent = TRUE;
@@ -2178,10 +2054,6 @@ BOOLEAN CreateSMPanelButtons( )
 	iSMPanelImages[ MAPSCREEN_IMAGES	]			= UseLoadedButtonImage( iSMPanelImages[ DONE_IMAGES	] ,-1,0,-1,2,-1 );
 
 
-	// CHRISL: Needed for new inventory backpack buttons
-	FilenameForBPP("INTERFACE\\backpack_buttons.sti", ubString);
-	iSMPanelImages[ BACKPACK_IMAGES  ]				= LoadButtonImage(ubString,0,0,-1,2,-1 );
-	gfSMPanelImagesLoaded = ( iSMPanelImages[ BACKPACK_IMAGES ] != -1 );
 
 	// Create buttons
 
@@ -2357,7 +2229,6 @@ void	RemoveSMPanelButtons( )
 {
 	UINT32 cnt;
 
-	gfSMPanelImagesLoaded = FALSE;
 
 	for ( cnt = 0; cnt < NUM_SM_BUTTONS; cnt++ )
 	{
@@ -2380,13 +2251,11 @@ void	RemoveSMPanelButtons( )
 		RemoveButton( giSMStealthButton );
 	}
 
-	RenderBackpackButtons(DEACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 
 	if ( giSMStealthImages != -1 )
 	{
 		UnloadButtonImage( giSMStealthImages );
 	}
-	RenderBackpackButtons(UNLOAD_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 	
 	for (int i = 0; i < NUM_WEAPON_MODES; ++i)
 	{
@@ -3651,24 +3520,6 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 				return;
 			}
 			
-			if((UsingNewInventorySystem() == true))
-			{
-				/*if we pick up a backpack without reactivating the drop pack button, and we have a
-				dropkey, reactivate the button*/
-				if(uiHandPos == BPACKPOCKPOS)
-				{
-					// Do we still have a linked backpack?  If so, reset droppackflag
-					for(unsigned int wi = 0; wi < guiNumWorldItems; wi++)
-					{
-						if(gWorldItems[wi].soldierID == gpSMCurrentMerc->ubID && gWorldItems[wi].object.exists() == true)
-						{
-							gpSMCurrentMerc->flags.DropPackFlag = TRUE;
-							break;
-						}
-					}
-					RenderBackpackButtons(ACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
-				}
-			}
 
 			// Turn off new item glow!
 			gpSMCurrentMerc->inv.bNewItemCount[ uiHandPos ] = 0;
@@ -3868,16 +3719,6 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 				LBENODE.  Then we need to know if the LBE Item in the cursor is an LBENODE
 				or just a normal OBJECTTYPE.  If it's an LBENODE, we need to move it's items into
 				the appropriate pockets for the soldier and then delete the LBENODE.*/
-				if((UsingNewInventorySystem() == true))
-				{
-					//If we put a new pack in the backpack pocket, turn off the droppack button
-					if(uiHandPos == BPACKPOCKPOS && CanItemFitInPosition(gpSMCurrentMerc, gpItemPointer, uiHandPos, FALSE))
-					{
-						if(gpSMCurrentMerc->flags.DropPackFlag)
-							gpSMCurrentMerc->flags.DropPackFlag = FALSE;
-						RenderBackpackButtons(ACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
-					}
-				}
 
 				// remember the item type currently in the item pointer
 				usItemPrevInItemPointer = gpItemPointer->usItem;
@@ -3896,7 +3737,6 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 					//just make sure to handle that if we are putting it back in the SAME slot, the cost should be 0!!!
 					gpSMCurrentMerc->bActionPoints -= usCostToMoveItem;
 
-					RenderBackpackButtons(ACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 					// it worked!	if we're in the SKI...
 					if( guiTacticalInterfaceFlags & INTERFACE_SHOPKEEP_INTERFACE )
 					{
@@ -4052,129 +3892,6 @@ void SMInvClickCallback( MOUSE_REGION * pRegion, INT32 iReason )
 	}
 
 }
-
-// CHRISL: Function to adjust droppack packpack button status
-BOOLEAN ChangeDropPackStatus(SOLDIERTYPE *pSoldier, BOOLEAN newStatus)
-{
-	INT16	sAPCost = APBPConstants[AP_BACK_PACK];
-	INT32	iBPCost = APBPConstants[BP_BACK_PACK];
-	INT32	worldKey=1, iRange=0;
-
-	// Are we currently in combat?
-	if((gTacticalStatus.uiFlags & INCOMBAT) || (gTacticalStatus.fEnemyInSector))
-	{
-		// If we're standing over the backpack that we're trying to pick up, reset the ap cost to 0
-		if(!newStatus) {
-			for(unsigned int wi = 0; wi < guiNumWorldItems; wi++)
-			{
-				if(gWorldItems[wi].soldierID == pSoldier->ubID && gWorldItems[wi].object.exists() == true)
-				{
-					for (unsigned int x = 0; x < gWorldItems[wi].object.ubNumberOfObjects; ++x) {
-						// Failsafe in case our LBEArray data ever goes missing.
-						if(x >= LBEArray.size()){
-							break;
-						}
-						if(gWorldItems[wi].object.IsActiveLBE(x)) {
-							LBENODE* pLBE = gWorldItems[wi].object.GetLBEPointer(x);
-							if(pLBE && pLBE->lbeIndex != NONE) {
-								// Found an associated backpack so figure out how far that pack is from us
-								iRange = GetRangeInCellCoordsFromGridNoDiff( pSoldier->sGridNo, gWorldItems[wi].sGridNo );
-								if(gWorldItems[wi].sGridNo == pSoldier->sGridNo)	// standing on pack - pickup regardless
-								{
-									// Buggler: pickup should cost the same as manually picking it up
-									//sAPCost = 0;
-									break;
-								}
-								else if(iRange < 26 && !(gTacticalStatus.uiFlags & INCOMBAT))	// should mean anything within 2 diagonal tiles while not in combat
-								{
-									// just break because we want to allow this with no changes
-									break;
-								}
-								// If not, we can't pick up the item
-								else
-								{
-									ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_CAN_NOT_PICKUP] );
-									return FALSE;
-								}
-							}
-						}
-					}
-					break;
-				}
-			}
-		}
-		// Do we have enough APs to complete this action?
-		if(EnoughPoints(pSoldier, sAPCost, iBPCost, TRUE))
-			DeductPoints(pSoldier, sAPCost, iBPCost);
-		else
-			return FALSE;
-	}
-
-	// Dropping a pack?
-	if(newStatus)
-	{
-		// We need to clear any existing WorldItems that are linked with this soldier
-		for(unsigned int wi = 0; wi < guiNumWorldItems; wi++)
-		{
-			if(gWorldItems[wi].soldierID == pSoldier->ubID)
-			{
-				gWorldItems[wi].soldierID = NOBODY;
-			}
-		}
-		MoveItemToLBEItem( pSoldier, BPACKPOCKPOS );
-		AddItemToPoolAndGetIndex(pSoldier->sGridNo, &pSoldier->inv[BPACKPOCKPOS], 1, pSoldier->pathing.bLevel, 0, -1, pSoldier->ubID, &worldKey );
-		// Item successfully added to world
-		if(worldKey != ITEM_NOT_FOUND)
-		{
-			NotifySoldiersToLookforItems( );
-			DeleteObj(&pSoldier->inv[BPACKPOCKPOS]);
-			pSoldier->flags.DropPackFlag = newStatus;
-			gfUIStanceDifferent = TRUE;
-		}
-	}
-	// Picking up a pack?
-	else
-	{
-		for(unsigned int wi = 0; wi < guiNumWorldItems; wi++)
-		{
-			//CHRISL: There's the remote chance that a non-LBE item might get associated with a merc.  If that happens, we can
-			//	have a CTD, so lets resolve that here.
-			if(Item[gWorldItems[wi].object.usItem].usItemClass != IC_LBEGEAR)
-				gWorldItems[wi].soldierID = NOBODY;
-			if(gWorldItems[wi].soldierID == pSoldier->ubID && gWorldItems[wi].fExists == TRUE && Item[gWorldItems[wi].object.usItem].usItemClass == IC_LBEGEAR && LoadBearingEquipment[Item[gWorldItems[wi].object.usItem].ubClassIndex].lbeClass == BACKPACK)
-			{
-				for (int x = 0; x < gWorldItems[wi].object.ubNumberOfObjects; ++x) {
-					// Is the item we dropped in this sector and does it have an active LBENODE flag?
-					//if(gWorldItems[wi].object.IsActiveLBE(x)) {
-						// Is the LBENODE we're trying to pick up actually in use?
-						//if(gWorldItems[wi].object.GetLBEPointer(x)->lbeIndex != NONE)
-						{
-							// Try to pickup the LBENODE
-							if(AutoPlaceObject(pSoldier, &(gWorldItems[wi].object ), TRUE ))
-							{
-								RemoveItemFromPool(gWorldItems[wi].sGridNo, wi, gWorldItems[wi].ubLevel);
-								pSoldier->flags.DropPackFlag = newStatus;
-								gfUIStanceDifferent = TRUE;
-								return TRUE;
-							}
-							else
-							{
-								ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_NO_DROP] );
-								return TRUE;
-							}
-						}
-					//}
-				}
-				ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_NO_PACK] );
-				break;
-			}
-		}
-		//ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, NewInvMessage[NIV_NO_PACK] );
-	}
-
-	return TRUE;
-}
-
 
 void MergeMessageBoxCallBack( UINT8 ubExitValue )
 {
@@ -4404,62 +4121,6 @@ void BtnStanceUpCallback(GUI_BUTTON *btn,INT32 reason)
 
 
 // CHRISL: Callback functions for backpack buttons
-void BtnDropPackCallback(GUI_BUTTON *btn,INT32 reason)
-{
-	if (!(btn->uiFlags & BUTTON_ENABLED))
-		return;
-
-	if(reason & MSYS_CALLBACK_REASON_LBUTTON_DWN )
-	{
-		btn->uiFlags |= BUTTON_CLICKED_ON;
-	}
-	else if(reason & MSYS_CALLBACK_REASON_LBUTTON_UP )
-	{
-		btn->uiFlags &= (~BUTTON_CLICKED_ON );
-		//CHRISL: Added "SHIFT-LMB" option to drop packs for all members of current squad
-		if ( _KeyDown( SHIFT ) )
-		{
-			INT8 bAssignment = gpSMCurrentMerc->bAssignment;
-			for( SoldierID x = gTacticalStatus.Team[ OUR_TEAM ].bFirstID; x <= gTacticalStatus.Team[ OUR_TEAM ].bLastID; ++x )
-			{
-				SOLDIERTYPE *pSoldier = x;
-				/* Is DropPackFlag currently false and is there something in the backpack pocket?  If so, we haven't
-				dropped a pack yet and apparently want to*/
-				if(pSoldier->bAssignment == bAssignment && pSoldier->inv[BPACKPOCKPOS].exists() == true && !pSoldier->flags.DropPackFlag)
-				{
-					ChangeDropPackStatus(pSoldier, TRUE);
-				}
-				/* Is DropPackFlag currently true, is nothing in the backpack pocket and have we dropped a pack?  If so, we
-				must want to retreive a backpack we previously dropped.*/
-				else if(pSoldier->bAssignment == bAssignment && pSoldier->inv[BPACKPOCKPOS].exists() == false && pSoldier->flags.DropPackFlag)
-				{
-					ChangeDropPackStatus(pSoldier, FALSE);
-				}
-			}
-		}
-		else
-		{
-			/* Is DropPackFlag currently false and is there something in the backpack pocket?  If so, we haven't
-			dropped a pack yet and apparently want to*/
-			if(gpSMCurrentMerc->inv[BPACKPOCKPOS].exists() == true && !gpSMCurrentMerc->flags.DropPackFlag)
-			{
-				ChangeDropPackStatus(gpSMCurrentMerc, TRUE);
-			}
-			/* Is DropPackFlag currently true, is nothing in the backpack pocket and have we dropped a pack?  If so, we
-			must want to retreive a backpack we previously dropped.*/
-			else if(gpSMCurrentMerc->inv[BPACKPOCKPOS].exists() == false && gpSMCurrentMerc->flags.DropPackFlag)
-			{
-				ChangeDropPackStatus(gpSMCurrentMerc, FALSE);
-			}
-		}
-	}
-	else if(reason & MSYS_CALLBACK_REASON_LOST_MOUSE )
-	{
-		btn->uiFlags &= (~BUTTON_CLICKED_ON );
-	}
-}
-
-
 void BtnUpdownCallback(GUI_BUTTON *btn,INT32 reason)
 {
 	if (!(btn->uiFlags & BUTTON_ENABLED))
@@ -7526,7 +7187,6 @@ void DisableSMPpanelButtonsWhenInShopKeeperInterface( BOOLEAN fDontDrawButtons )
 	DisableButton( iSMPanelButtons[ MUTE_BUTTON ] );
 
 	DisableButton( giSMStealthButton );
-	RenderBackpackButtons(DISABLE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 
 
 
@@ -7546,11 +7206,6 @@ void DisableSMPpanelButtonsWhenInShopKeeperInterface( BOOLEAN fDontDrawButtons )
 		ButtonList[ iSMPanelButtons[ MUTE_BUTTON ] ]->uiFlags &= ~BUTTON_DIRTY;
 
 		ButtonList[ giSMStealthButton ]->uiFlags &= ~BUTTON_DIRTY;
-		// CHRISL: Backpack buttons for new inventory system
-		if((UsingNewInventorySystem() == true) && giSMDropPackButton != -1)
-		{
-			ButtonList[ giSMDropPackButton ]->uiFlags &= ~BUTTON_DIRTY;
-		}
 
 
 		//Make sure the options button is disabled
@@ -7571,11 +7226,6 @@ void DisableSMPpanelButtonsWhenInShopKeeperInterface( BOOLEAN fDontDrawButtons )
 		ButtonList[ iSMPanelButtons[ MUTE_BUTTON ] ]->uiFlags |= BUTTON_FORCE_UNDIRTY;
 
 		ButtonList[ giSMStealthButton ]->uiFlags |= BUTTON_FORCE_UNDIRTY;
-		// CHRISL: Backpack buttons for new inventory system
-		if((UsingNewInventorySystem() == true) && giSMDropPackButton != -1)
-		{
-			ButtonList[ giSMDropPackButton ]->uiFlags |= BUTTON_FORCE_UNDIRTY;
-		}
 	}
 }
 

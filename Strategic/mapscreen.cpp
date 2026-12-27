@@ -10113,27 +10113,6 @@ void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 				return;
 			}
 
-			/* CHRISL: For New Inventory system.  Are we removing an existing LBE item?  If so, we need to pull
-			all items in the relevant IC Group pockets out of the soldiers inventory and put them into the LBE items
-			inventory. But first, find out if we already have a LBE item inventory for this item and this merc.  If we 
-			do, remove the items from it and place them into the sector the LBE inventory is located in.*/
-			if((UsingNewInventorySystem() == true) && !(pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE) && !AM_A_ROBOT(pSoldier))
-			{
-				/*if we pick up a backpack without reactivating the drop pack button, and we have a
-				dropkey, reactivate the button*/
-				if(uiHandPos == BPACKPOCKPOS)
-				{
-					// Do we still have a linked backpack?  If so, reset droppackflag
-					for(unsigned int wi = 0; wi < guiNumWorldItems; wi++)
-					{
-						if(gWorldItems[wi].soldierID == pSoldier->ubID && gWorldItems[wi].object.exists() == true)
-						{
-							pSoldier->flags.DropPackFlag = TRUE;
-						}
-					}
-				}
-			}
-
 			// remember what it was
 			usOldItemIndex = pSoldier->inv[ uiHandPos ].usItem;
 			iLastHandPos = uiHandPos;
@@ -10291,20 +10270,6 @@ void MAPInvClickCallback( MOUSE_REGION *pRegion, INT32 iReason )
 				}
 				// else handle normally
 			}
-
-			if((UsingNewInventorySystem() == true) && !(pSoldier->flags.uiStatusFlags & SOLDIER_VEHICLE) && !AM_A_ROBOT(pSoldier))
-			{
-				if((uiHandPos == VESTPOCKPOS || uiHandPos == LTHIGHPOCKPOS || uiHandPos == RTHIGHPOCKPOS || uiHandPos == CPACKPOCKPOS || uiHandPos == BPACKPOCKPOS) && CanItemFitInPosition(pSoldier, gpItemPointer, uiHandPos, FALSE))
-				{
-					//If we put a new pack in the backpack pocket, turn off the droppack button
-					if(uiHandPos == BPACKPOCKPOS)
-					{
-						if(pSoldier->flags.DropPackFlag)
-							pSoldier->flags.DropPackFlag = FALSE;
-					}
-				}
-			}
-
 
 			if (bJustOpenedItemDescPanel) // OJW - 20090319 - fix merging on mapscreen - see top of function
 				return;	

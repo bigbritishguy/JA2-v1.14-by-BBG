@@ -1578,7 +1578,6 @@ void DisableInvRegions( BOOLEAN fDisable )
 
 		MSYS_DisableRegion( &gSM_SELMERCMoneyRegion );
 		EnableKeyRing( FALSE );
-		RenderBackpackButtons(DISABLE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 	}
 	else
 	{
@@ -1586,7 +1585,6 @@ void DisableInvRegions( BOOLEAN fDisable )
 
 		MSYS_EnableRegion( &gSM_SELMERCMoneyRegion );
 		EnableKeyRing( TRUE );
-		RenderBackpackButtons(ENABLE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 	}
 
 }
@@ -6850,7 +6848,6 @@ void RenderItemDescriptionBox( )
 		sCenX = ITEMDESC_ITEM_X + (INT16)( abs( ITEMDESC_ITEM_WIDTH - (double)usWidth ) / 2 ) - sOffsetX;
 		sCenY = ITEMDESC_ITEM_Y + (INT16)( abs( ITEMDESC_ITEM_HEIGHT - (double)usHeight ) / 2 )- sOffsetY;
 
-		RenderBackpackButtons(DEACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 		if(guiCurrentItemDescriptionScreen == SHOPKEEPER_SCREEN && gGameSettings.fOptions[TOPTION_ENHANCED_DESC_BOX])
 			EnableDisableShopkeeperButtons(guiCurrentItemDescriptionScreen, DEACTIVATE_BUTTON);
 
@@ -8370,7 +8367,6 @@ void DeleteItemDescriptionBox( )
 	DeleteVideoObjectFromIndex( guiAttachmentSlot );
 	// HEADROCK HAM 5: Transform Icon
 	DeleteVideoObjectFromIndex( guiTransformIconGraphic );
-	RenderBackpackButtons(ACTIVATE_BUTTON);	// CHRISL: Needed for new inventory backpack buttons 
 	if(guiCurrentItemDescriptionScreen == SHOPKEEPER_SCREEN && gGameSettings.fOptions[TOPTION_ENHANCED_DESC_BOX])
 		EnableDisableShopkeeperButtons(guiCurrentItemDescriptionScreen, ACTIVATE_BUTTON);
 	DeleteVideoObjectFromIndex( guiBullet );
@@ -9693,7 +9689,6 @@ BOOLEAN InitItemStackPopup( SOLDIERTYPE *pSoldier, UINT8 ubPosition, INT16 sInvX
 
 	//sOffSetX = xResOffset;
 
-	RenderBackpackButtons(DEACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 	if( guiCurrentScreen == MAP_SCREEN )
 	{
 		sItemWidth						= MAP_INV_ITEM_ROW_WIDTH;
@@ -10054,7 +10049,6 @@ BOOLEAN InitKeyRingPopup( SOLDIERTYPE *pSoldier, INT16 sInvX, INT16 sInvY, INT16
 	INT16			sOffSetY = 0, sOffSetX = 0;
 	INT16			sKeyRingItemWidth = 0;
 
-	RenderBackpackButtons(DEACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 	if( guiCurrentScreen == MAP_SCREEN )
 	{
 		gsKeyRingPopupInvX	= xResOffset;

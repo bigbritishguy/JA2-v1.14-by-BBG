@@ -156,12 +156,6 @@ extern MOUSE_REGION *MSYS_CurrRegion;
 //
 //	Finds an available slot for loading button pictures
 //
-// v1.14 (2026-12-27): for reports about missing button pictures
-INT32 GetNumButtonPicsLoaded(void)
-{
-	return(ButtonPicsLoaded);
-}
-
 INT32 FindFreeButtonSlot(void)
 {
 	int slot;

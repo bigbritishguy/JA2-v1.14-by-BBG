@@ -7185,11 +7185,7 @@ void AssignPersonnelSkillTraitHelpText( UINT8 ubTraitNumber, BOOLEAN fExpertLeve
 					swprintf( atStr, gzIMPMinorTraitsHelpTextsAmbidextrous[3], gSkillTraitValues.ubAMPickItemsAPsReduction, sSpecialCharacters[0]);
 					wcscat( apStr, atStr );
 				}
-				if( gSkillTraitValues.ubAMWorkBackpackAPsReduction != 0 )
-				{
-					swprintf( atStr, gzIMPMinorTraitsHelpTextsAmbidextrous[4], gSkillTraitValues.ubAMWorkBackpackAPsReduction, sSpecialCharacters[0]);
-					wcscat( apStr, atStr );
-				}
+				// v1.14 (2026-12-27): backpack zipper and drop pack button removed, so this bonus has nothing left to work on
 				if( gSkillTraitValues.ubAMHandleDoorsAPsReduction != 0 )
 				{
 					swprintf( atStr, gzIMPMinorTraitsHelpTextsAmbidextrous[5], gSkillTraitValues.ubAMHandleDoorsAPsReduction, sSpecialCharacters[0]);

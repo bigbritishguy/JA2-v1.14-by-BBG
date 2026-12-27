@@ -7797,8 +7797,6 @@ BOOLEAN AutoPlaceObject( SOLDIERTYPE * pSoldier, OBJECTTYPE * pObj, BOOLEAN fNew
 					{
 						if( PlaceObject( pSoldier, BPACKPOCKPOS, pObj, fNewItem ) )
 						{
-							pSoldier->flags.DropPackFlag = FALSE;
-							RenderBackpackButtons(ACTIVATE_BUTTON);	/* CHRISL: Needed for new inventory backpack buttons */
 							if(pObj->exists() == false || fStackOrSingleSlot)
 								return( TRUE );
 						}

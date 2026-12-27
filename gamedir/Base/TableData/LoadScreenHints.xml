@@ -299,7 +299,7 @@ The other tags determine in what category this hint falls, and will be displayed
   </LOADSCREENHINT>
   <LOADSCREENHINT>
     <uiIndex>55</uiIndex>
-    <szName>At the start of combat use [SHIFT]+[B] to drop all backpacks your mercs carry. At the end of combat use [CTRL]+[SHIFT]+[F] to pick them all back up.</szName>
+    <szName>With guns that are loaded round by round, use [ALT]+[R] to load a single round and [CTRL]+[R] to fill the gun up.</szName>
     <keybind>1</keybind>
   </LOADSCREENHINT>
   <LOADSCREENHINT>
