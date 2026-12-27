@@ -270,6 +270,8 @@ INT8 IsMedicalKitItem( OBJECTTYPE *pObject );
 BOOLEAN AutoReload( SOLDIERTYPE * pSoldier, bool aReloadEvenIfNotEmpty = true );
 // v1.14 (2026-12-27): TRUE if the player loads this gun one round at a time (tube shotguns, some bolt and lever actions)
 BOOLEAN LoadsOneRoundAtATime( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun );
+// v1.14 (2026-12-27): TRUE while several rounds are loaded in one go, so that only the first one makes a sound and a message
+extern BOOLEAN gfQuietReload;
 INT8 FindAmmoToReload( SOLDIERTYPE * pSoldier, INT8 bWeaponIn, INT8 bExcludeSlot );
 
 void SwapOutHandItem( SOLDIERTYPE * pSoldier );

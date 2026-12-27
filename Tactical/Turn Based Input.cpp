@@ -308,6 +308,7 @@ void HandleTBEnterTurnbased( void );
 void HandleTBToggleSneak( void );
 void HandleTBToggleStealth( void );
 void HandleTBReload( void );
+void HandleTBReloadFull( void );	// v1.14 (2026-12-27)
 void HandleTBReloadAll( void );
 void HandleTBShowCover( void );
 void HandleTBShowMines( void );
@@ -4348,9 +4349,8 @@ void GetKeyboardInput( UINT32 *puiNewEvent )
                     }
 					else if( fCtrl )
 					{
-						if ( INFORMATION_CHEAT_LEVEL( ) )
-						{
-						}
+						// v1.14 (2026-12-27): Alt+R loads one round into some guns, Ctrl+R fills them up
+						HandleTBReloadFull();
 					}
 					else
 					{
@@ -7972,6 +7972,39 @@ void HandleTBReload( void )
 {
 	AutoReload( gusSelectedSoldier );
 }
+
+// v1.14 (2026-12-27): keeps reloading until the gun is full, or until ammo or APs run out. Every round costs the same as with Alt+R
+void HandleTBReloadFull( void )
+{
+	SOLDIERTYPE *pSoldier = gusSelectedSoldier;
+
+	if ( pSoldier == NULL )
+		return;
+
+	for ( UINT16 cnt = 0; cnt < 255; ++cnt )
+	{
+		OBJECTTYPE *pGun = pSoldier->GetUsedWeapon( &(pSoldier->inv[HANDPOS]) );
+		if ( pGun == NULL || pGun->exists() == false || Item[pGun->usItem].usItemClass != IC_GUN )
+			break;
+
+		const UINT16 usShots = (*pGun)[0]->data.gun.ubGunShotsLeft;
+		const UINT8 ubState = (*pGun)[0]->data.gun.ubGunState;
+
+		// already full, only the first press may still work the action
+		if ( cnt > 0 && usShots >= GetMagSize( pGun ) )
+			break;
+
+		// one sound and one message are enough
+		gfQuietReload = ( cnt > 0 );
+		AutoReload( pSoldier );
+
+		if ( !LoadsOneRoundAtATime( pSoldier, pGun ) || ( (*pGun)[0]->data.gun.ubGunShotsLeft == usShots && (*pGun)[0]->data.gun.ubGunState == ubState ) )
+			break;
+	}
+
+	gfQuietReload = FALSE;
+}
+
 void HandleTBReloadAll( void )
 {
 	if ( !(gTacticalStatus.fEnemyInSector) )

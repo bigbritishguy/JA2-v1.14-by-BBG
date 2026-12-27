@@ -3353,6 +3353,8 @@ BOOLEAN PlaceObjectAtObjectIndex( OBJECTTYPE * pSourceObj, OBJECTTYPE * pTargetO
 #define RELOAD_AUTOPLACE_OLD 4
 
 // v1.14 (2026-12-27): in turn based combat the player loads guns without exchangeable magazines one round per reload
+BOOLEAN gfQuietReload = FALSE;
+
 BOOLEAN LoadsOneRoundAtATime( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun )
 {
 	if ( pSoldier == NULL || pGun == NULL || pGun->exists() == false || pSoldier->bTeam != OUR_TEAM || IsAutoResolveActive() )
@@ -3698,7 +3700,7 @@ BOOLEAN ReloadGun( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, OBJECTTYPE * pAmmo
 
 	// OK, let's play a sound of reloading too...
 	// If this guy is visible...
-	if ( pSoldier->bVisible != -1 )
+	if ( pSoldier->bVisible != -1 && !gfQuietReload )
 	{
 		// Play some effects!
 		usReloadSound	= Weapon[ pGun->usItem ].sReloadSound;
@@ -3713,7 +3715,7 @@ BOOLEAN ReloadGun( SOLDIERTYPE * pSoldier, OBJECTTYPE * pGun, OBJECTTYPE * pAmmo
 		}
 	}
 
-	if (pSoldier->bTeam == gbPlayerNum)
+	if (pSoldier->bTeam == gbPlayerNum && !gfQuietReload)
 	{
 		// spit out a message if this is one of our folks reloading
 		ScreenMsg( FONT_MCOLOR_LTYELLOW, MSG_INTERFACE, Message[STR_PLAYER_RELOADS], pSoldier->GetName() );

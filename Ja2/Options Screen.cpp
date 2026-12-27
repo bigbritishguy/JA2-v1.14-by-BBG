@@ -380,6 +380,21 @@ void Build_Options_List_Reinterpretation(void)
 		}
 	}
 
+	// v1.14 (2026-12-27): show the options in alphabetical order. Only the order on the screen changes, not how they are saved.
+	// The cheat and debug options keep their own block at the end, with its headers
+	for( counter1 = 1 ; counter1 <= index_of_last_valid_option ; counter1++)
+	{
+		const int iOption = toggle_box_gGameSettings_recast[counter1];
+		if( iOption < 0 || iOption >= TOPTION_CHEAT_MODE_OPTIONS_HEADER )
+			break;
+
+		for( counter2 = counter1 ; counter2 > 0 && _wcsicmp( zOptionsToggleText[ toggle_box_gGameSettings_recast[counter2-1] ], zOptionsToggleText[ iOption ] ) > 0 ; counter2-- )
+		{
+			toggle_box_gGameSettings_recast[counter2] = toggle_box_gGameSettings_recast[counter2-1];
+		}
+		toggle_box_gGameSettings_recast[counter2] = iOption;
+	}
+
 	// pick up final tail of toggle box up to the next whole column
 	if((index_of_last_valid_option+1) % OPT_FIRST_COLUMN_TOGGLE_CUT_OFF)
 	{
