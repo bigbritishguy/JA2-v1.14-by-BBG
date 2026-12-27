@@ -905,6 +905,19 @@ INT32 HandleItem( SOLDIERTYPE *pSoldier, INT32 sGridNo, INT8 bLevel, UINT16 usHa
 	//USING THE MEDKIT
 	if ( Item[ usHandItem ].usItemClass == IC_MEDKIT )
 	{
+		// v1.14 (2026-12-27): let go of whoever we are dragging first. If we had to take a step to reach the patient, we dragged him along,
+		// and then nobody was left on the tile we wanted to treat
+		pSoldier->CancelDrag( );
+		{
+			SoldierID usPatient = NOBODY;
+			UINT32 uiPatientFlags = 0;
+			if ( pTargetSoldier == NULL && FindSoldier( sGridNo, &usPatient, &uiPatientFlags, FIND_SOLDIER_GRIDNO ) && usPatient != pSoldier->ubID )
+			{
+				pTargetSoldier = usPatient;
+			}
+			PutSoldierBackOnMapGrid( pTargetSoldier );
+		}
+
 		// See if we can get there to stab
 		sActionGridNo =	FindAdjacentGridEx( pSoldier, sGridNo, &ubDirection, &sAdjustedGridNo, TRUE, FALSE );
 		if ( sActionGridNo == -1 )

@@ -1308,6 +1308,11 @@ void SetRegionFastHelpText( MOUSE_REGION *region, const STR16 szText )
 {
 	Assert( region );
 
+	// v1.14 (2026-12-27): nothing to do if the text stays the same. The panels set it again each time they are drawn, and
+	// rebuilding the tooltip hides it for a frame, which made it flicker
+	if ( region->FastHelpText && szText && ( region->uiFlags & MSYS_REGION_EXISTS ) && !wcscmp( region->FastHelpText, szText ) )
+		return;
+
 	if( region->FastHelpText )
 		MemFree( region->FastHelpText );
 

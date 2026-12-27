@@ -916,7 +916,8 @@ UINT32	MainGameScreenHandle(void)
 	}
 
 	//Don't render if we have a scroll pending!
-	if ( !gfScrollPending && !gfScrollInertia && !gfRenderFullThisFrame )
+	// v1.14 (2026-12-27): tooltips are also drawn when the whole screen was redrawn, or they disappear for that frame
+	if ( !gfScrollPending && !gfScrollInertia )
 	{
 		RenderButtonsFastHelp( );
 	}

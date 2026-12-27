@@ -13186,6 +13186,23 @@ void SOLDIERTYPE::EVENT_SoldierBeginFirstAid( INT32 sGridNo, UINT8 ubDirection )
 	BOOLEAN fRefused = FALSE;
 
 	SoldierID usSoldierIndex = WhoIsThere2( sGridNo, this->pathing.bLevel );
+
+	// v1.14 (2026-12-27): a prone patient without room for his legs isn't on the map grid, so look for him by his position too
+	if ( usSoldierIndex == NOBODY )
+	{
+		for ( UINT32 uiLoop = 0; uiLoop < guiNumMercSlots; ++uiLoop )
+		{
+			SOLDIERTYPE *pPatient = MercSlots[uiLoop];
+
+			if ( pPatient && pPatient != this && pPatient->bActive && pPatient->bInSector && pPatient->stats.bLife > 0 &&
+				 pPatient->sGridNo == sGridNo && pPatient->pathing.bLevel == this->pathing.bLevel )
+			{
+				usSoldierIndex = pPatient->ubID;
+				break;
+			}
+		}
+	}
+
 	if ( usSoldierIndex != NOBODY )
 	{
 		pTSoldier = usSoldierIndex;
@@ -13305,6 +13322,11 @@ void SOLDIERTYPE::EVENT_SoldierBeginFirstAid( INT32 sGridNo, UINT8 ubDirection )
 		// Flugente: if the medkit we use has drug effects set, apply them
 		// as a kit is used up over time, applying it several times would screw with chance effects, so just apply once
 		ApplyDrugs_New( pTSoldier, this->inv[HANDPOS].usItem, ( ( this->inv[HANDPOS] ) )[0]->data.objectStatus );
+	}
+	else
+	{
+		// v1.14 (2026-12-27): the patient is gone, so give the player control back. Before, the interface stayed locked
+		UnSetUIBusy( this->ubID );
 	}
 }
 
@@ -20917,6 +20939,37 @@ void	SOLDIERTYPE::SetDragOrderStructure( INT32 sGridNo )
 	}
 }
 
+// v1.14 (2026-12-27): a prone soldier needs room for his legs. If there is none where he was dragged to, the game removes him from the
+// map grid, although he is still visible. Then nobody can treat him, hit him or walk around him. Put him back, turned to where he fits
+void PutSoldierBackOnMapGrid( SOLDIERTYPE *pSoldier )
+{
+	if ( pSoldier == NULL || pSoldier->pLevelNode == NULL || pSoldier->pLevelNode->pStructureData != NULL || TileIsOutOfBounds( pSoldier->sGridNo ) )
+		return;
+
+	// opposite direction first, then the sides, then the rest
+	static const UINT8 ubTurns[NUM_WORLD_DIRECTIONS] = { 0, 4, 2, 6, 1, 7, 3, 5 };
+	const UINT8 ubOldDirection = pSoldier->ubDirection;
+
+	for ( UINT8 cnt = 0; cnt < NUM_WORLD_DIRECTIONS; ++cnt )
+	{
+		pSoldier->ubDirection = (UINT8)( ( ubOldDirection + ubTurns[cnt] ) % NUM_WORLD_DIRECTIONS );
+		UpdateMercStructureInfo( pSoldier );
+
+		if ( pSoldier->pLevelNode->pStructureData != NULL )
+		{
+			if ( pSoldier->ubDirection != ubOldDirection )
+			{
+				pSoldier->pathing.bDesiredDirection = pSoldier->ubDirection;
+				pSoldier->ubHiResDirection = ubExtDirection[pSoldier->ubDirection];
+				pSoldier->ubHiResDesiredDirection = pSoldier->ubHiResDirection;
+			}
+			return;
+		}
+	}
+
+	pSoldier->ubDirection = ubOldDirection;
+}
+
 void	SOLDIERTYPE::CancelDrag()
 {
 	// sevenfm: update face icon
@@ -20937,6 +20990,9 @@ void	SOLDIERTYPE::CancelDrag()
 			ConvertGridNoToCenterCellXY(pSoldier->sGridNo, &base_x, &base_y);
 
 			pSoldier->EVENT_InternalSetSoldierPosition(base_x, base_y, TRUE, TRUE, FALSE);
+
+			// v1.14 (2026-12-27)
+			PutSoldierBackOnMapGrid( pSoldier );
 		}
 	}
 

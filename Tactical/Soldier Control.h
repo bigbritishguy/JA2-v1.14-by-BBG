@@ -2959,6 +2959,9 @@ void HandleVolunteerRecruitment( SOLDIERTYPE* pRecruiter, SOLDIERTYPE* pTarget )
 // Flugente: apply a consumable item on a soldier. Returns true if item was successfully interacted with
 BOOLEAN ApplyConsumable( SOLDIERTYPE* pSoldier, OBJECTTYPE *pObject, BOOLEAN fForce, BOOLEAN fUseAPs );
 
+// v1.14 (2026-12-27)
+void PutSoldierBackOnMapGrid( SOLDIERTYPE *pSoldier );
+
 #endif
 
 
