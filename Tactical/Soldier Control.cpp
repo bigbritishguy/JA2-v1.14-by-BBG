@@ -25011,15 +25011,17 @@ BOOLEAN ResolvePendingInterrupt( SOLDIERTYPE * pSoldier, UINT8 ubInterruptType )
 				// OK, this looks a bit complicated..
 				// our HP lost minus half of the bandaged part gives us 2% longer reaction time per 1% of our health down from full health
 				// this penalty is however slightly reduced by our experience level
-				iInjuryPenalty = (200 * (pInterrupter->stats.bLifeMax - pInterrupter->stats.bLife + ((pInterrupter->stats.bLifeMax - pInterrupter->stats.bLife - pInterrupter->bBleeding) / 2))) / (pInterrupter->stats.bLifeMax);
+				// v1.14 (2026-12-27): the bandaged half is now taken off as described above, it used to be added
+				iInjuryPenalty = (200 * (pInterrupter->stats.bLifeMax - pInterrupter->stats.bLife - ((pInterrupter->stats.bLifeMax - pInterrupter->stats.bLife - pInterrupter->bBleeding) / 2))) / (pInterrupter->stats.bLifeMax);
 				uiReactionTime = (uiReactionTime * (100 + iInjuryPenalty * (100 - (3 * EffectiveExpLevel( pInterrupter ))) / 100) / 100);
 			}
 
 			// adjust by breath down
-			if ( pSoldier->bBreath < 100 )
+			// v1.14 (2026-12-27): use the breath of the one reacting, not of the one being interrupted
+			if ( pInterrupter->bBreath < 100 )
 			{
 				// +1% per 2 points of breath down
-				uiReactionTime = (uiReactionTime * (100 + ((100 - pSoldier->bBreath) / 2)) / 100);
+				uiReactionTime = (uiReactionTime * (100 + ((100 - pInterrupter->bBreath) / 2)) / 100);
 			}
 
 			// adjust for getting aid, being in gas or being in shock
@@ -25033,7 +25035,8 @@ BOOLEAN ResolvePendingInterrupt( SOLDIERTYPE * pSoldier, UINT8 ubInterruptType )
 				uiReactionTime = (uiReactionTime * (100 + (pInterrupter->aiData.bShock * 20)) / 100); // this is severe, 20% per point
 
 			// Phlegmatic characters has slightly longer reaction time			
-			if ( DoesMercHavePersonality( pSoldier, CHAR_TRAIT_PHLEGMATIC ) )
+			// v1.14 (2026-12-27): check the one reacting, not the one being interrupted
+			if ( DoesMercHavePersonality( pInterrupter, CHAR_TRAIT_PHLEGMATIC ) )
 			{
 				uiReactionTime = ((uiReactionTime * 110) / 100);
 			}

@@ -947,7 +947,7 @@ void DeductPoints( SOLDIERTYPE *pSoldier, INT16 sAPCost, INT32 iBPCost, UINT8 ub
 	// SANDRO - Interrupt counter
 	if( UsingImprovedInterruptSystem() && sAPCost > 0 && ubInterruptType != DISABLED_INTERRUPT )
 	{
-		UINT8 ubPointsRegistered = 0;
+		INT32 ubPointsRegistered = 0;	// v1.14 (2026-12-27): was UINT8, which wrapped round to the maximum when the penalties took it below zero
 		UINT16 uCnt = 0;
 		SOLDIERTYPE *pOpponent;
 		BOOLEAN fFoundInterrupter = FALSE;
