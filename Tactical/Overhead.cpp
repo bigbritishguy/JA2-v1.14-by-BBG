@@ -5462,6 +5462,33 @@ INT32 FindAdjacentGridEx( SOLDIERTYPE *pSoldier, INT32 sGridNo, UINT8 *pubDirect
         pDoor = NULL;
     }
 
+    // v1.14 (2026-12-27): an open door can be pushed shut from right behind it. Before, you had to stand in the doorway for that, so
+    // somebody with an open door on one side and something impassable on the others was stuck until somebody else came to help
+    if ( pDoor && ( pDoor->fFlags & STRUCTURE_ANYDOOR ) && ( pDoor->fFlags & STRUCTURE_OPEN ) && !TileIsOutOfBounds( pSoldier->sGridNo ) )
+    {
+        STRUCTURE *pBaseDoor = FindBaseStructure( pDoor );
+
+        for ( INT8 cnt = 0; pBaseDoor && cnt < 4; ++cnt )
+        {
+            sSpot = NewGridNo( pSoldier->sGridNo, DirectionInc( sDirs[ cnt ] ) );
+
+            if ( sSpot == pSoldier->sGridNo || TileIsOutOfBounds( sSpot ) )
+                continue;
+
+            const UINT8 ubMovementCost = gubWorldMovementCosts[ sSpot ][ sDirs[ cnt ] ][ pSoldier->pathing.bLevel ];
+            INT32 iDoorGridNo = NOWHERE;
+
+            // the door leaf itself is between us and the next tile
+            if ( IS_TRAVELCOST_DOOR( ubMovementCost ) && DoorTravelCost( pSoldier, sSpot, ubMovementCost, FALSE, &iDoorGridNo ) == TRAVELCOST_OBSTACLE && iDoorGridNo == pBaseDoor->sGridNo )
+            {
+                if ( pubDirection )
+                    *pubDirection = sDirs[ cnt ];
+
+                return( pSoldier->sGridNo );
+            }
+        }
+    }
+
     if ( fForceToPerson )
     {
         if ( FindSoldier( sGridNo, &usSoldierIndex, &uiMercFlags, FIND_SOLDIER_GRIDNO ) )
