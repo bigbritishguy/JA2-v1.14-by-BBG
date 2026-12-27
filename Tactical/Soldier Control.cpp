@@ -24969,6 +24969,9 @@ BOOLEAN ResolvePendingInterrupt( SOLDIERTYPE * pSoldier, UINT8 ubInterruptType )
 				continue;			// neutral
 			if ( CONSIDERED_NEUTRAL( pInterrupter, pSoldier ) )
 				continue;			// neutral
+			// v1.14 (2026-12-27): Ctrl+D (end turn and skip our interrupts until our next turn) now works with the improved interrupt system too
+			if ( !is_networked && pInterrupter->bTeam == OUR_TEAM && gTacticalStatus.ubDisablePlayerInterrupts )
+				continue;
 
 			/////////////////////////////////////////////////////////////
 			// Calculate Reaction Time (i.e. interrupt counter length) //

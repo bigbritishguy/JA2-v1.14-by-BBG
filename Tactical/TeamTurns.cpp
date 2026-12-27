@@ -2033,7 +2033,8 @@ BOOLEAN InterruptDuel( SOLDIERTYPE * pSoldier, SOLDIERTYPE * pOpponent)
 	BOOLEAN fResult = FALSE;
 
 	// sevenfm: if Ctrl+D pressed - skip all player interrupts for this turn
-	if( !is_networked && !UsingImprovedInterruptSystem() && pSoldier->bTeam == OUR_TEAM && gTacticalStatus.ubDisablePlayerInterrupts )
+	// v1.14 (2026-12-27): applies to both interrupt systems (the improved one gets here when instant interrupts on spotting are allowed)
+	if( !is_networked && pSoldier->bTeam == OUR_TEAM && gTacticalStatus.ubDisablePlayerInterrupts )
 		return FALSE;
 
 	// if opponent can't currently see us and we can see them
