@@ -156,6 +156,12 @@ extern MOUSE_REGION *MSYS_CurrRegion;
 //
 //	Finds an available slot for loading button pictures
 //
+// v1.14 (2026-12-27): for reports about missing button pictures
+INT32 GetNumButtonPicsLoaded(void)
+{
+	return(ButtonPicsLoaded);
+}
+
 INT32 FindFreeButtonSlot(void)
 {
 	int slot;
@@ -1733,7 +1739,7 @@ INT32 QuickCreateButton(UINT32 Image,INT16 xloc,INT16 yloc,INT32 Type,INT16 Prio
 	}
 	if( Image < 0 || Image >= MAX_BUTTON_PICS )
 	{
-		sprintf( str, "Attempting to QuickCreateButton with out of range ImageID %d.", Image );
+		sprintf( str, "Attempting to QuickCreateButton with out of range ImageID %d. %d of %d button pictures in use.", Image, ButtonPicsLoaded, MAX_BUTTON_PICS );
 		AssertMsg( 0, str );
 	}
 

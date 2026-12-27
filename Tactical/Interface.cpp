@@ -589,6 +589,9 @@ BOOLEAN InitializeCurrentPanel( )
 {
 	BOOLEAN		fOK = FALSE;
 
+	// v1.14 (2026-12-27): never set up a panel on top of another one, its buttons and pictures would be left behind
+	ShutdownCurrentPanel( );
+
 	MoveRadarScreen( );
 
 	switch( gsCurInterfacePanel )

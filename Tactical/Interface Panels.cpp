@@ -19,6 +19,7 @@
 	#include "Utilities.h"
 	#include "Sound Control.h"
 	#include "Interface Panels.h"
+	#include "Debug Control.h"
 	#include "Animation Control.h"
 	#include "Soldier Control.h"
 	#include "PATHAI.H"
@@ -375,6 +376,8 @@ INT32		giSMStealthButton	= -1;
 // CHRISL: Backpack buttons
 INT32		giSMDropPackImages			= -1;
 INT32		giSMDropPackButton			= -1;
+// v1.14 (2026-12-27): are the pictures of the inventory panel buttons loaded? The drop pack button uses one of them
+static BOOLEAN	gfSMPanelImagesLoaded	= FALSE;
 
 BOOLEAN		gfSwitchPanel		= FALSE;
 UINT8		gbNewPanel			= SM_PANEL;
@@ -1133,9 +1136,30 @@ void ReevaluateItemHatches( SOLDIERTYPE *pSoldier, BOOLEAN fAllValid )
 	fInterfacePanelDirty = DIRTYLEVEL2;
 }
 
+// v1.14 (2026-12-27): always removes the drop pack button and its picture together, so neither can be left behind
+static void RemoveDropPackButton( void )
+{
+	if(giSMDropPackButton != -1)
+		RemoveButton( giSMDropPackButton );
+	if(giSMDropPackImages != -1)
+		UnloadButtonImage( giSMDropPackImages );
+	giSMDropPackImages	= -1;
+	giSMDropPackButton	= -1;
+}
+
 //CHRISL: Function to handle backpack button rendering
 void RenderBackpackButtons(int bpAction)
 {
+	// v1.14 (2026-12-27): cleaning up is always allowed. The checks below used to skip it on some screens, which left the button and
+	// its picture behind.
+	if(bpAction == DEACTIVATE_BUTTON || bpAction == UNLOAD_BUTTON)
+	{
+		RemoveDropPackButton( );
+		return;
+	}
+	// v1.14 (2026-12-27): the button needs the pictures of the inventory panel, don't make it while they aren't loaded
+	if(!gfSMPanelImagesLoaded)
+		return;
 	// Only run function if we're using new inventory system
 	if((UsingNewInventorySystem() == false))
 		return;
@@ -1157,10 +1181,7 @@ void RenderBackpackButtons(int bpAction)
 	{
 		case ACTIVATE_BUTTON:
 			// Activate buttons
-			if(giSMDropPackButton != -1)
-				RemoveButton( giSMDropPackButton );
-			if(giSMDropPackImages != -1)
-				UnloadButtonImage( giSMDropPackImages );
+			RemoveDropPackButton( );
 			gpSMCurrentMerc->flags.DropPackFlag = FALSE;
 			if(gpSMCurrentMerc->inv[BPACKPOCKPOS].exists() == FALSE)
 			{
@@ -1176,18 +1197,24 @@ void RenderBackpackButtons(int bpAction)
 			giSMDropPackImages	= UseLoadedButtonImage( iSMPanelImages[ BACKPACK_IMAGES  ] ,-1 ,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][0],-1,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][1],-1 );
 			//giSMDropPackImages	= UseLoadedButtonImage( iSMPanelImages[ BACKPACK_IMAGES  ] ,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][0] ,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][0],-1,gbDropPackButPos[ gpSMCurrentMerc->flags.DropPackFlag ][1],-1 );
 
+			// v1.14 (2026-12-27): without a picture, go on without this button and make a note of it. This used to stop the game.
+			if(giSMDropPackImages == -1)
+			{
+				static BOOLEAN fReported = FALSE;
+				if(!fReported)
+				{
+					CHAR8 zReport[ 160 ];
+					sprintf( zReport, "Drop pack button has no picture: panel picture %d, %d of %d button pictures in use", iSMPanelImages[ BACKPACK_IMAGES ], GetNumButtonPicsLoaded( ), MAX_BUTTON_PICS );
+					LiveMessage( zReport );
+					fReported = TRUE;
+				}
+				return;
+			}
+
 			giSMDropPackButton	= QuickCreateButton( giSMDropPackImages, SM_DROPPACK_X, SM_DROPPACK_Y,
 													BUTTON_TOGGLE, MSYS_PRIORITY_HIGH - 1,
 													DEFAULT_MOVE_CALLBACK, (GUI_CALLBACK)BtnDropPackCallback );
 			//SetButtonFastHelpText( giSMDropPackButton, TacticalStr[  ] );
-			break;
-		case DEACTIVATE_BUTTON:
-			// Deactivate buttons
-			if(giSMDropPackButton != -1)
-				RemoveButton( giSMDropPackButton );
-			RenderBackpackButtons(UNLOAD_BUTTON);
-			giSMDropPackImages	= -1;
-			giSMDropPackButton	= -1;
 			break;
 		case ENABLE_BUTTON:
 			// Enable buttons
@@ -1203,10 +1230,6 @@ void RenderBackpackButtons(int bpAction)
 			// Disable buttons
 			if(giSMDropPackButton != -1)
 				DisableButton( giSMDropPackButton );
-			break;
-		case UNLOAD_BUTTON:
-			if(giSMDropPackImages != -1)
-				UnloadButtonImage( giSMDropPackImages );
 			break;
 	}
 }
@@ -2108,8 +2131,10 @@ BOOLEAN CreateSMPanelButtons( )
 	//CHAR8 ubString3[48]; //legion
 
 	// CHRISL: Reset backpack buttons as well
-	giSMStealthImages = giSMDropPackImages = -1;
-	giSMStealthButton = giSMDropPackButton = -1;
+	// v1.14 (2026-12-27): remove a drop pack button that is still there, this used to only forget about it
+	RemoveDropPackButton( );
+	giSMStealthImages = -1;
+	giSMStealthButton = -1;
 	gfUIStanceDifferent = TRUE;
 	gfAllDisabled	= FALSE;
 
@@ -2156,6 +2181,7 @@ BOOLEAN CreateSMPanelButtons( )
 	// CHRISL: Needed for new inventory backpack buttons
 	FilenameForBPP("INTERFACE\\backpack_buttons.sti", ubString);
 	iSMPanelImages[ BACKPACK_IMAGES  ]				= LoadButtonImage(ubString,0,0,-1,2,-1 );
+	gfSMPanelImagesLoaded = ( iSMPanelImages[ BACKPACK_IMAGES ] != -1 );
 
 	// Create buttons
 
@@ -2330,6 +2356,8 @@ BOOLEAN CreateSMPanelButtons( )
 void	RemoveSMPanelButtons( )
 {
 	UINT32 cnt;
+
+	gfSMPanelImagesLoaded = FALSE;
 
 	for ( cnt = 0; cnt < NUM_SM_BUTTONS; cnt++ )
 	{
@@ -7519,7 +7547,7 @@ void DisableSMPpanelButtonsWhenInShopKeeperInterface( BOOLEAN fDontDrawButtons )
 
 		ButtonList[ giSMStealthButton ]->uiFlags &= ~BUTTON_DIRTY;
 		// CHRISL: Backpack buttons for new inventory system
-		if((UsingNewInventorySystem() == true))
+		if((UsingNewInventorySystem() == true) && giSMDropPackButton != -1)
 		{
 			ButtonList[ giSMDropPackButton ]->uiFlags &= ~BUTTON_DIRTY;
 		}
@@ -7544,7 +7572,7 @@ void DisableSMPpanelButtonsWhenInShopKeeperInterface( BOOLEAN fDontDrawButtons )
 
 		ButtonList[ giSMStealthButton ]->uiFlags |= BUTTON_FORCE_UNDIRTY;
 		// CHRISL: Backpack buttons for new inventory system
-		if((UsingNewInventorySystem() == true))
+		if((UsingNewInventorySystem() == true) && giSMDropPackButton != -1)
 		{
 			ButtonList[ giSMDropPackButton ]->uiFlags |= BUTTON_FORCE_UNDIRTY;
 		}

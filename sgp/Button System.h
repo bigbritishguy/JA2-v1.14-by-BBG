@@ -162,7 +162,8 @@ typedef struct {
 	UINT32		fFlags;					// Special image flags
 } BUTTON_PICS;
 
-#define MAX_BUTTON_PICS			256
+#define MAX_BUTTON_PICS			1024	// v1.14 (2026-12-27): was 256
+INT32 GetNumButtonPicsLoaded(void);
 
 //extern BUTTON_PICS		ButtonPictures[MAX_BUTTON_PICS];
 extern std::vector<BUTTON_PICS> ButtonPictures;
