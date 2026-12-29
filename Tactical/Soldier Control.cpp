@@ -24957,7 +24957,8 @@ BOOLEAN ResolvePendingInterrupt( SOLDIERTYPE * pSoldier, UINT8 ubInterruptType )
 			pInterrupter = MercPtrs[uCnt];
 			if ( pInterrupter == NULL )
 				continue;			// not valid
-			if (pInterrupter->stats.bLife < OKLIFE || pInterrupter->bCollapsed || !pInterrupter->bActive || !pInterrupter->bInSector || pInterrupter->bActionPoints < 4)
+			// v1.14 (2026-12-29): uses MIN_APS_TO_INTERRUPT, this was a fixed 4
+			if (pInterrupter->stats.bLife < OKLIFE || pInterrupter->bCollapsed || !pInterrupter->bActive || !pInterrupter->bInSector || pInterrupter->bActionPoints < APBPConstants[MIN_APS_TO_INTERRUPT])
 				continue;			// not active
 			if (pInterrupter->bBreath < OKBREATH && pInterrupter->bTeam != OUR_TEAM)
 				continue;			// BOB: prevent NPCs from getting interrupts when out of breath
@@ -25093,7 +25094,7 @@ BOOLEAN ResolvePendingInterrupt( SOLDIERTYPE * pSoldier, UINT8 ubInterruptType )
 							continue;			// not valid
 						if ( pTeammate->bTeam != pInterrupter->bTeam )
 							continue;			// little paranoya check here
-						if ( pTeammate->stats.bLife < OKLIFE || pTeammate->bCollapsed || !pTeammate->bActive || !pTeammate->bInSector || pTeammate->bActionPoints < 4 )
+						if ( pTeammate->stats.bLife < OKLIFE || pTeammate->bCollapsed || !pTeammate->bActive || !pTeammate->bInSector || pTeammate->bActionPoints < APBPConstants[MIN_APS_TO_INTERRUPT] )	// v1.14 (2026-12-29): was a fixed 4
 							continue;			// not active
 
 						// check if we haven't been added to the list already

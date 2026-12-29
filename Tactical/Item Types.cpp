@@ -870,6 +870,25 @@ int OBJECTTYPE::PrivateRemoveObjectsFromStack(int howMany, OBJECTTYPE* destObjec
 	return howMany - numToRemove;
 }
 
+// v1.14 (2026-12-29): the front item is the one that gets picked up, make that the one in the best condition (the fullest one for magazines)
+void OBJECTTYPE::MoveBestObjectToFront()
+{
+	if (exists() == false || objectStack.size() < 2) {
+		return;
+	}
+
+	StackedObjects::iterator best = objectStack.begin();
+	for (StackedObjects::iterator iter = objectStack.begin(); iter != objectStack.end(); ++iter) {
+		if (iter->data.objectStatus > best->data.objectStatus) {
+			best = iter;
+		}
+	}
+
+	if (best != objectStack.begin()) {
+		objectStack.splice(objectStack.begin(), objectStack, best);
+	}
+}
+
 bool OBJECTTYPE::RemoveObjectAtIndex(unsigned int index, OBJECTTYPE* destObject)
 {
 	//Note, this function does NOT care what the stack size of destObject will be

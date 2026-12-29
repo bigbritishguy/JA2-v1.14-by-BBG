@@ -2461,6 +2461,7 @@ void BeginInventoryPoolPtr( OBJECTTYPE *pInventorySlot )
 	}
 	else
 	{
+		pInventorySlot->MoveBestObjectToFront();	// v1.14 (2026-12-29)
 		fOk = (0 == pInventorySlot->MoveThisObjectTo(gItemPointer, 1));
 	}
 

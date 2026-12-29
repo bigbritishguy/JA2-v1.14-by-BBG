@@ -10151,7 +10151,8 @@ BOOLEAN ApplyCanteen( SOLDIERTYPE * pSoldier, UINT16 usItem, UINT16 usPointsToUs
 	}
 	
 	// CJC Feb 9.  Canteens don't seem effective enough, so doubled return from them
-	DeductPoints( pSoldier, 0, (INT16)(2 * usPointsToUse * -(100 - pSoldier->bBreath)) );
+	// v1.14 (2026-12-29): doubled again. Calculated in 32 bits, a big gulp would not fit into 16
+	DeductPoints( pSoldier, 0, -4 * (INT32)usPointsToUse * (100 - pSoldier->bBreath) );
 
 	return(TRUE);
 }

@@ -3198,57 +3198,9 @@ INT16 GetAPsToLook( SOLDIERTYPE *pSoldier )
 }
 
 
+// v1.14 (2026-12-29): clicking a merc's portrait no longer carries on with an unfinished move, it cost action points by accident
 BOOLEAN CheckForMercContMove( SOLDIERTYPE *pSoldier )
 {
-	INT16 sAPCost;
-	INT32 sGridNo;
-
-	if ( !( gTacticalStatus.uiFlags & INCOMBAT ) )
-	{
-		return( FALSE );
-	}
-
-	if ( gpItemPointer != NULL )
-	{
-		return( FALSE );
-	}
-
-	if( pSoldier->stats.bLife >= OKLIFE && !(pSoldier->bCollapsed && pSoldier->bBreath < OKBREATH) )
-	{
-		if( pSoldier->sGridNo != pSoldier->pathing.sFinalDestination || pSoldier->bGoodContPath	)
-		{
-			// OK< check if we are the selected guy!
-			if ( pSoldier->ubID == gusSelectedSoldier )
-			{
-				if (SoldierOnScreen( pSoldier->ubID ) )
-				{
-					sGridNo = pSoldier->pathing.sFinalDestination;
-
-					if ( pSoldier->bGoodContPath )
-					{
-						sGridNo = pSoldier->sContPathLocation;
-					}
-
-					// Do a check if we can afford move here!
-
-					// get a path to dest...
-					if ( FindBestPath( pSoldier, sGridNo, pSoldier->pathing.bLevel, pSoldier->usUIMovementMode, NO_COPYROUTE, 0 ) )
-					{
-						sAPCost = PtsToMoveDirection( pSoldier, (UINT8)guiPathingData[ 0 ] );
-
-						if ( EnoughPoints( pSoldier, sAPCost, 0 , FALSE ) )
-						{
-							return( TRUE );
-						}
-					}
-					else
-					{
-						return( FALSE );
-					}
-				}
-			}
-		}
-	}
 	return( FALSE );
 }
 

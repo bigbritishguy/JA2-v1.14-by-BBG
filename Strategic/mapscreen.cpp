@@ -10475,6 +10475,7 @@ void MAPBeginItemPointer( SOLDIERTYPE *pSoldier, UINT8 ubHandPos )
 	else
 	{
 		numToMove = 1;
+		pSoldier->inv[ubHandPos].MoveBestObjectToFront();	// v1.14 (2026-12-29)
 	}
 
 	pSoldier->inv[ubHandPos].MoveThisObjectTo(gItemPointer, numToMove, pSoldier, ubHandPos);
